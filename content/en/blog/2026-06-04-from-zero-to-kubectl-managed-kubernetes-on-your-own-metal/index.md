@@ -113,9 +113,9 @@ kubernetes-dev-md0-vn8dh-xhsvl   Ready    ingress-nginx   3m    v1.33.2
 
 ## Узнать больше
 
-- [Managed Kubernetes documentation](https://cozystack.io/docs/v1.6/kubernetes/)
-- [Deploy Applications guide](https://cozystack.io/docs/v1.6/getting-started/deploy-app/)
-- [Create a Tenant](https://cozystack.io/docs/v1.6/getting-started/create-tenant/)
+- [Managed Kubernetes documentation](https://cozystack.io/docs/kubernetes/)
+- [Deploy Applications guide](https://cozystack.io/docs/getting-started/deploy-app/)
+- [Create a Tenant](https://cozystack.io/docs/getting-started/create-tenant/)
 
 ## Присоединяйтесь к сообществу
 

@@ -118,6 +118,7 @@ Tenant network isolation is enforced with Cilium network policies. On the `isp-h
 - `memory` — Суммарный объём памяти (например, `"4Gi"` или `"512Mi"`)
 - `ephemeral-storage` — Лимит эфемерного хранилища (например, `"10Gi"`)
 - `storage` — Суммарный объём постоянного хранилища (например, `"100Gi"`)
+- `hugepages-2Mi`, `hugepages-1Gi` - Total huge pages of that size (e.g., `"4Gi"`), converted to `requests.hugepages-<size>` only, as Kubernetes has no limits quota for huge pages
 
 **Квоты на количество объектов** (передаются как есть):
 - `pods` — Максимальное число подов
