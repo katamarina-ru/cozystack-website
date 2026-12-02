@@ -118,7 +118,7 @@ kubectl -n cozy-kubevirt get kubevirt kubevirt -o json \
 
 {{% alert color="info" %}}
 
-**Моего GPU нет в дефолтной таблице - где старый шаг `kubectl edit kubevirt`?** Он убран намеренно. `permittedHostDevices` теперь принадлежит шаблону чарта и реконсилируется из значений платформы, поэтому любое ручное изменение живого CR будет откачено при следующей реконсиляции Flux/Helm. Добавьте свою карту через `.gpu.permittedHostDevices` вместо этого - см. [Расширение или замена дефолтов NVIDIA](#extending-or-replacing-the-nvidia-defaults) ниже. Если вы обновляетесь с релиза, где вы вручную редактировали CR, сначала выполните [Обновление с вручную отредактированного KubeVirt CR](#upgrading-from-a-hand-edited-kubevirt-cr).
+**Моего GPU нет в дефолтной таблице - где старый шаг `kubectl edit kubevirt`?** Он убран намеренно. `permittedHostDevices` теперь принадлежит шаблону чарта и реконсилируется из значений платформы, so a hand edit to the live CR does not last: it is overwritten the next time the platform upgrades the kubevirt release, for example on a version bump. Добавьте свою карту через `.gpu.permittedHostDevices` вместо этого - см. [Расширение или замена дефолтов NVIDIA](#extending-or-replacing-the-nvidia-defaults) ниже. Если вы обновляетесь с релиза, где вы вручную редактировали CR, сначала выполните [Обновление с вручную отредактированного KubeVirt CR](#upgrading-from-a-hand-edited-kubevirt-cr).
 
 {{% /alert %}}
 

@@ -21,6 +21,7 @@ Cozystack — это проект CNCF, разрабатываемый откр�
 | [Kubernetes Slack — #cozystack](https://kubernetes.slack.com/archives/C06L3CPRVN1) | Обсуждения внутри рабочего пространства Kubernetes ([получить приглашение](https://slack.kubernetes.io/)) |
 | [GitHub Discussions](https://github.com/cozystack/cozystack/discussions) | Вопросы по использованию и идеи, которые стоит сохранить |
 | [Список рассылки cncf-cozystack-dev](https://lists.cncf.io/g/cncf-cozystack-dev) | Анонсы и доступ на редактирование заметок со встреч |
+| [Bluesky — @cozystack.io](https://bsky.app/profile/cozystack.io) | Новости, релизы и события проекта |
 
 ## Встречи сообщества
 
