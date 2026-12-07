@@ -19,7 +19,7 @@ source: https://github.com/cozystack/cozystack/blob/release-1.7/packages/extra/b
 | `whitelistHTTP`           | Защищает HTTP, включая whitelist клиентских сетей.    | `bool`     | `true`  |
 | `whitelist`               | Список клиентских сетей.                              | `[]string` | `[]`    |
 | `machines`                | Конфигурация экземпляров физических машин.            | `[]object` | `[]`    |
-| `machines[i].hostname`    | Hostname.                                             | `string`   | `""`    |
+| `machines[i].hostname`    | Hostname, a DNS subdomain such as `node1` or `node1.rack2.example.com`. | `string`   | `""`    |
 | `machines[i].arch`        | Архитектура.                                          | `string`   | `""`    |
 | `machines[i].ip`          | Конфигурация IP-адреса.                               | `object`   | `{}`    |
 | `machines[i].ip.address`  | IP-адрес.                                             | `string`   | `""`    |

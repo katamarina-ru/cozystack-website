@@ -84,6 +84,10 @@ tenant-u1
     └── postgres-db1
 ```
 
+### Network isolation
+
+Tenant network isolation is enforced with Cilium network policies. On the `isp-hosted` and `isp-hosted-slim` platform variants the CNI belongs to the host, so these policies are created only if the host serves the Cilium policy API when the tenant is installed or updated. On a host without Cilium, tenants get no network isolation from Cozystack, and isolating them is up to the host. If Cilium appears on the host later, the policies are created on the tenant's next chart or values change, not automatically.
+
 ## Параметры
 
 ### Общие параметры
@@ -106,11 +110,20 @@ tenant-u1
 
 Параметр `resourceQuotas` позволяет ограничить ресурсы, доступные тенанту. Поддерживаемые ключи:
 
+<<<<<<< HEAD
 **Вычислительные ресурсы** (преобразуются в `requests.X` и `limits.X`):
 - `cpu` — Суммарное число ядер CPU (например, `"4"` или `"500m"`)
 - `memory` — Суммарный объём памяти (например, `"4Gi"` или `"512Mi"`)
 - `ephemeral-storage` — Лимит эфемерного хранилища (например, `"10Gi"`)
 - `storage` — Суммарный объём постоянного хранилища (например, `"100Gi"`)
+=======
+**Compute resources** (converted to `requests.X` and `limits.X`):
+- `cpu` - Total CPU cores (e.g., `"4"` or `"500m"`)
+- `memory` - Total memory (e.g., `"4Gi"` or `"512Mi"`)
+- `ephemeral-storage` - Ephemeral storage limit (e.g., `"10Gi"`)
+- `storage` - Total persistent storage (e.g., `"100Gi"`)
+- `hugepages-2Mi`, `hugepages-1Gi` - Total huge pages of that size (e.g., `"4Gi"`), converted to `requests.hugepages-<size>` only, as Kubernetes has no limits quota for huge pages
+>>>>>>> pr64
 
 **Квоты на количество объектов** (передаются как есть):
 - `pods` — Максимальное число подов
