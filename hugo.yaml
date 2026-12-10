@@ -295,10 +295,10 @@ params:
         url: https://github.com/cozystack/cozystack
         icon: fab fa-github
         desc: Development takes place here!
-      - name: Slack
-        url: https://kubernetes.slack.com/messages/cozystack
-        icon: fab fa-slack
-        desc: Chat with other project developers
+      #- name: Slack
+      #  url: https://kubernetes.slack.com/messages/cozystack
+      #  icon: fab fa-slack
+      #  desc: Chat with other project developers
       - name: Telegram
         url: https://t.me/cozystack_ru/
         icon: fab fa-telegram
