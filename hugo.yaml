@@ -372,9 +372,9 @@ menus:
   #  url: /community/
   #  parent: resources
   #  weight: 5
-  - name: Коммерческая поддержка
+  - name: Техподдержка
     url: /support
-    parent: resources
+  #  parent: resources
     weight: 6
  # - name: GitHub
  #   url: https://github.com/cozystack/cozystack
