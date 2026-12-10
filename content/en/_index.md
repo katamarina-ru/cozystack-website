@@ -112,7 +112,7 @@ features:
 {{< /blocks/hero >}}
 
 <!-- Screenshot Gallery -->
-{{< home/screenshot-gallery >}}
+<!--{{< home/screenshot-gallery >}}-->
 
 <!-- Intro: description, certification badges, positioning -->
 {{< home/intro >}}
