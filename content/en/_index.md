@@ -135,7 +135,7 @@ features:
 
 <!-- Who it is for -->
 
-{{< home/use-cases >}}
+<!--{{< home/use-cases >}}-->
 
 <!-- Benefits & Features -->
 
