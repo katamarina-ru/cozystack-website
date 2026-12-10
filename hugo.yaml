@@ -333,41 +333,41 @@ menus:
   #  url: /oss-health/oss-insight/
   #  parent: resources
   #  weight: 4
-  - name: Комплаенс
-    identifier: compliance
-    weight: 33
-  - name: ФСТЭК
-    url: /compliance/fstec/
-    parent: compliance
-    weight: 1
-  - name: PCI DSS
-    url: /compliance/pci-dss/
-    parent: compliance
-    weight: 2
-  - name: GDPR
-    url: /compliance/gdpr/
-    parent: compliance
-    weight: 3
-  - name: CIS Benchmark
-    url: /compliance/cis-benchmark/
-    parent: compliance
-    weight: 4
-  - name: DORA
-    url: /compliance/dora/
-    parent: compliance
-    weight: 5
-  - name: Соответствие стандартам Kubernetes
-    url: /compliance/kubernetes-conformance/
-    parent: compliance
-    weight: 5
-  - name: AI Conformance
-    url: /compliance/ai-conformance/
-    parent: compliance
-    weight: 6
-  - name: General Technical Review
-    url: /compliance/general-technical-review/
-    parent: compliance
-    weight: 7
+  #- name: Комплаенс
+  #  identifier: compliance
+  #  weight: 33
+  #- name: ФСТЭК
+  #  url: /compliance/fstec/
+  #  parent: compliance
+  #  weight: 1
+  #- name: PCI DSS
+  #  url: /compliance/pci-dss/
+  #  parent: compliance
+  #  weight: 2
+  #- name: GDPR
+  #  url: /compliance/gdpr/
+  #  parent: compliance
+  #  weight: 3
+  #- name: CIS Benchmark
+  #  url: /compliance/cis-benchmark/
+  #  parent: compliance
+  #  weight: 4
+  #- name: DORA
+  #  url: /compliance/dora/
+  #  parent: compliance
+  #  weight: 5
+  #- name: Соответствие стандартам Kubernetes
+  #  url: /compliance/kubernetes-conformance/
+  #  parent: compliance
+  #  weight: 5
+  #- name: AI Conformance
+  #  url: /compliance/ai-conformance/
+  #  parent: compliance
+  #  weight: 6
+  #- name: General Technical Review
+  #  url: /compliance/general-technical-review/
+  #  parent: compliance
+  #  weight: 7
   #- name: Сообщество
   #  url: /community/
   #  parent: resources
