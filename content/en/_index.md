@@ -107,9 +107,9 @@ features:
       Хотя основная цель платформы — предоставить красивый API, в ней также есть дашборд для развертывания приложений. Web UI облегчает быстрое погружение в платформу и предоставляет визуальную демонстрацию ее возможностей.
 ---
 
-{{< blocks/hero title="Русскоязычное сообщество проекта Cozystack" link_title="Начать" link_url="/docs/getting-started/" >}}
+<!--{{< blocks/hero title="Русскоязычное сообщество проекта Cozystack" link_title="Начать" link_url="/docs/getting-started/" >}}
 Сайт посвящен лучшим практикам использования Cozystack для создания собственного облака или предоставления экономичных сред разработки с учетом локальных особенностей пользователей из СНГ.
-{{< /blocks/hero >}}
+{{< /blocks/hero >}}-->
 
 <!-- Screenshot Gallery -->
 <!--{{< home/screenshot-gallery >}}-->
@@ -121,7 +121,7 @@ features:
   Официальный сайт проекта (CNCF): [https://cozystack.io/](https://cozystack.io/)
 {{< /home/intro >}}
 
-<!-- Live Demo -->
+<!-- Live Demo 
 <div class="section-live-demo">
 {{< blocks/lead color="primary" >}}
 <br>
@@ -129,7 +129,7 @@ features:
 <p class="live-demo-lead">Реальная панель управления Cozystack, работающая полностью в вашем браузере - без кластера, без регистрации, без настройки. Просматривайте маркетплейс, открывайте управляемые сервисы, кликайте по консоли. Это настоящий интерфейс, просто с демо-данными.</p>
 <div class="live-demo-cta"><a class="btn btn-lg btn-primary" href="/demo/">Открыть демо &rarr;</a></div>
 {{< /blocks/lead >}}
-</div>
+</div> -->
 
 <!-- Who it is for -->
 
