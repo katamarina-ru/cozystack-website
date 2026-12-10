@@ -144,6 +144,9 @@ features:
 <!--{{< home/features >}}-->
 
 <!-- Community -->
+
+<!--
+
 <div class="section-community">
   {{< blocks/lead color="dark" >}}
   <h2 class="section-label">
@@ -174,4 +177,5 @@ features:
   {{< /blocks/section >}}
   </div>
 
-</div>
+</div> 
+-->
