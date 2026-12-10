@@ -116,12 +116,12 @@ features:
 
 {{< home/features >}}
 
-<!-- Intro: description, certification badges, positioning -->
+<!-- Intro: description, certification badges, positioning 
 {{< home/intro >}}
   Платформа Cozystack позволяет превратить набор bare-metal серверов в интеллектуальную систему с простым REST API для легкого развертывания кластеров Kubernetes, баз данных как услуги (DBaaS), виртуальных машин, балансировщиков нагрузки, сервисов HTTP-кэширования и других служб.
 
   Официальный сайт проекта (CNCF): [https://cozystack.io/](https://cozystack.io/)
-{{< /home/intro >}}
+{{< /home/intro >}} -->
 
 <!-- Live Demo 
 <div class="section-live-demo">
