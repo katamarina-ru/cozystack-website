@@ -76,7 +76,7 @@ benefits:
     icon: standardization
     description: >
       14.09.2026: Cozystack попал в Топ российских платформ контейнеризации по версии CNews.Market. <a target="_blank" href="https://www.cnews.ru/reviews/rossijskie_platformy_kontejnerizatsii">Ссылка на рейтинг</a>
-  - title: Сотрудничество, а не конкуренция
+  - title: Получена запись в реестре
     icon: collaborate
     description: >
      31.03.2026: Первая на рынке РФ запись в реестре для российского продукта на основе технологий Cozystack - командой Katamarina успешно получена. <a target="_blank" href="https://katamarina.ru/blog/2026/04/katamarina-v-reestre/">Подробнее</a>
