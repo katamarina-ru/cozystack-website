@@ -114,6 +114,8 @@ features:
 <!-- Screenshot Gallery -->
 <!--{{< home/screenshot-gallery >}}-->
 
+{{< home/features >}}
+
 <!-- Intro: description, certification badges, positioning -->
 {{< home/intro >}}
   Платформа Cozystack позволяет превратить набор bare-metal серверов в интеллектуальную систему с простым REST API для легкого развертывания кластеров Kubernetes, баз данных как услуги (DBaaS), виртуальных машин, балансировщиков нагрузки, сервисов HTTP-кэширования и других служб.
@@ -139,7 +141,7 @@ features:
 
 {{< home/benefits >}}
 
-{{< home/features >}}
+<!--{{< home/features >}}-->
 
 <!-- Community -->
 <div class="section-community">
