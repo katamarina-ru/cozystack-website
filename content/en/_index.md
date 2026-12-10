@@ -68,18 +68,18 @@ use_cases:
       Оба варианта на одной платформе, с сетевой инфраструктурой, которая
       нужна дата-плейну, от центральной площадки до небольших edge-кластеров.
 benefits:
-  - title: Опубликован релиз Cozystack 1.7
+  - title: Опубликован релиз Katamarina Cozystack 1.7
     icon: fas fa-code
     description: >
-      17.11.2026: Новый релиз доступен в репозитории проекта <a target="_blank" href="https://www.it-world.ru/news-company/mhjgb90ahxwooocc44k004cs8sc8g0c.html">Читать подробнее</a>
+      17.11.2026: Новый релиз с расширенными возможностями интеграции доступен для всех пользователей. <a target="_blank" href="https://www.it-world.ru/news-company/mhjgb90ahxwooocc44k004cs8sc8g0c.html">Открыть пресс-релиз</a>
   - title: Cozystack в рейтинге Cnews
     icon: standardization
     description: >
-      Все компоненты платформы основаны на проверенных инструментах и технологиях с открытым исходным кодом, которые широко известны в индустрии. Мы стремимся использовать наиболее устоявшиеся и проверенные подходы, делая всю платформу очень простой и избегая привязки к поставщику (vendor lock-in).
+      14.09.2026: Cozystack попал в Топ российских платформ контейнеризации по версии CNews.Market. <a target="_blank" href="https://www.cnews.ru/reviews/rossijskie_platformy_kontejnerizatsii">Ссылка на рейтинг</a>
   - title: Сотрудничество, а не конкуренция
     icon: collaborate
     description: >
-     Мы гордимся нашим сообществом и тесно взаимодействуем с проектами вокруг него. Если мы создаем функцию платформы, которая может быть полезна в upstream-проекте, мы предпочитаем внести вклад в этот проект, а не удерживать ее внутри платформы.
+     31.03.2026: Первая на рынке РФ запись в реестре для российского продукта на основе технологий Cozystack - командой Katamarina успешно получена. <a target="_blank" href="https://katamarina.ru/blog/2026/04/katamarina-v-reestre/">Подробнее</a>
 features:
   - title: Документация на русском
     icon: api-first
