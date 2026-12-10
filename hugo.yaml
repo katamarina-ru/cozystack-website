@@ -281,10 +281,10 @@ params:
       #  url: https://calendar.google.com/calendar?cid=ZTQzZDIxZTVjOWI0NWE5NWYyOGM1ZDY0OWMyY2IxZTFmNDMzZTJlNjUzYjU2ZGJiZGE3NGNhMzA2ZjBkMGY2OEBncm91cC5jYWxlbmRhci5nb29nbGUuY29t
       #  icon: fas fa-calendar-days
       #  desc: Join the biweekly community meeting.
-      - name: RSS лента
-        url: /blog/index.xml
-        icon: fa fa-rss
-        desc: Subscribe to the RSS feed of our blog!
+      # - name: RSS лента
+      #  url: /blog/index.xml
+      #  icon: fa fa-rss
+      #  desc: Subscribe to the RSS feed of our blog!
       - name: Техническая поддержка
         url: https://cozystack.ru/support/
         icon: fas fa-comments
@@ -313,7 +313,7 @@ menus:
   # pageRef resolves per language, so each site links to its own docs landing
   # and takes the label from that page's linkTitle.
   - pageRef: /docs/
-    weight: 40
+    weight: 2
   #- name: Ресурсы
   #  identifier: resources
   #  weight: 30
@@ -375,7 +375,7 @@ menus:
   - name: Техподдержка
     url: /support
   #  parent: resources
-    weight: 66
+    weight: 1
  # - name: GitHub
  #   url: https://github.com/cozystack/cozystack
  #   weight: 10
