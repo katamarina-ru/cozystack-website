@@ -1,32 +1,32 @@
 ---
-title: Bootstrap an Air-Gapped Cluster
-linkTitle: Air-Gapped
-description: "Bootstrap a Cozystack cluster in an isolated (air-gapped) environment with container registry mirrors."
+title: Инициализация кластера в изолированной среде
+linkTitle: Изолированная среда
+description: "Инициализация кластера Cozystack в изолированной (air-gapped) среде с mirror'ами container registry."
 weight: 20
 aliases:
   - /docs/v1.8/operations/talos/configuration/air-gapped
   - /docs/v1.8/talos/bootstrap/air-gapped
 ---
 
-## Introduction
+## Введение
 
-This guide outlines the steps to bootstrap a Cozystack cluster in an **air-gapped environment**.
+В этом руководстве описаны шаги для инициализации кластера Cozystack в **изолированной среде**.
 
-**Air-gapped** installation means that the cluster has no direct access to the Internet.
-All necessary resources, such as images and metadata, must be available on the private network.
+Установка в **air-gapped** среде означает, что кластер не имеет прямого доступа к Интернету.
+Все необходимые ресурсы, такие как образы и metadata, должны быть доступны в частной сети.
 
-## Configuring Talos Nodes
+## Настройка узлов Talos
 
 {{% alert color="info" %}}
-For installing with Talm, it's enough to make all mentioned changes once in `./templates/_helpers.tpl` and then build the actual node configuration files with `talm template`.
+Для установки с Talm достаточно один раз внести все указанные изменения в `./templates/_helpers.tpl`, а затем собрать фактические конфигурационные файлы узлов с помощью `talm template`.
 
-For installing with `talosctl`, the changes should be made in `patch.yaml` and `patch-controlplane.yaml`.
+Для установки с `talosctl` изменения нужно внести в `patch.yaml` и `patch-controlplane.yaml`.
 {{% /alert %}}
 
-## 1. Configure NTP Servers
+## 1. Настройка NTP-серверов
 
-Accurate time synchronization is critical for the cluster.
-In your Talos machine configuration, set **local NTP servers** that are accessible inside your private network:
+Точная синхронизация времени критически важна для кластера.
+В конфигурации Talos machine укажите **локальные NTP-серверы**, доступные внутри вашей частной сети:
 
 ```yaml
 machine:
@@ -37,15 +37,15 @@ machine:
       - 10.10.0.5
 ```
 
-Ensure that these NTP servers are reachable from the first Talos node.
+Убедитесь, что эти NTP-серверы доступны с первого узла Talos.
 
-## 2. Configure Container Registry Mirrors
+## 2. Настройка mirror'ов Container Registry
 
-Since the cluster cannot access public container registries, it needs to use their local mirrors.
-Creating such mirrors is out of the scope of this guide.
+Поскольку кластер не может обращаться к публичным container registries, он должен использовать их локальные mirror'ы.
+Создание таких mirror'ов выходит за рамки этого руководства.
 
-Update your machine configuration in the following way,
-providing the IP addresses and ports of your local mirrors for each registry:
+Обновите конфигурацию machine следующим образом,
+указав IP-адреса и порты локальных mirror'ов для каждого registry:
 
 ```yaml
 machine:
@@ -84,9 +84,9 @@ Of course, the values for `config.[0].auth.*` are given as examples, and you nee
 These mirrors are plain HTTP, so `config` has no `tls` block for them. Talos takes TLS settings only for an HTTPS endpoint: for a plain HTTP one it refuses them and fails to pull its own images, such as kubelet, through that mirror. For a mirror served over HTTPS with a certificate the nodes do not trust, set `tls.ca` or `tls.insecureSkipVerify` under its `host:port` in `config`.
 Make sure your local registry proxies mirror all required images for Talos and Kubernetes components.
 
-## 3. Add CA Certificate
+## 3. Добавление CA-сертификата
 
-To use a private Certificate Authority, you need to add its certificate to the nodes.
+Чтобы использовать частный Certificate Authority, добавьте его сертификат на узлы.
 
 ```yaml
 # talm: nodes=["10.10.10.10"], endpoints=["10.10.10.10"], templates=["templates/controlplane.yaml"]
@@ -110,43 +110,43 @@ certificates: |
   -----END CERTIFICATE-----
 ```
 
-## 4. Apply Changes
+## 4. Применение изменений
 
-After you have made the changes above, you can apply the configuration and bootstrap a cluster:
+После внесения описанных выше изменений можно применить конфигурацию и инициализировать кластер:
 
-### Using Talm
+### Использование Talm
 
-Rebuild the node configuration files and apply them to each node:
+Пересоберите конфигурационные файлы узлов и примените их к каждому узлу:
 
 ```bash
 talm template -e <ip> -n <ip> -t templates/controlplane.yaml -i > nodes/node1.yaml
 talm apply -f nodes/node1.yaml
-# repeat for each node
+# повторите для каждого узла
 ```
 
-Finally, bootstrap the cluster as usual:
+Затем инициализируйте кластер обычным способом:
 
 ```bash
 talm bootstrap -f nodes/node1.yaml
 ```
 
-Read the [Talm configuration guide]({{% ref "/docs/v1.8/install/kubernetes/talm" %}}) to learn more.
+Подробнее см. в [руководстве по настройке Talm]({{% ref "/docs/v1.8/install/kubernetes/talm" %}}).
 
-### Using talosctl
+### Использование talosctl
 
-Apply the configuration to each node:
+Примените конфигурацию к каждому узлу:
 
 ```bash
 talosctl apply -f controlplane.yaml -n <ip> -e <ip> -i
 ```
 
-Finally, bootstrap the cluster using one of the nodes:
+Затем инициализируйте кластер с помощью одного из узлов:
 
 ```bash
 talosctl bootstrap -n <ip> -e <ip>
 ```
 
-Read the [`talosctl` configuration guide]({{% ref "/docs/v1.8/install/kubernetes/talosctl" %}}) to learn more.
+Подробнее см. в [руководстве по настройке `talosctl`]({{% ref "/docs/v1.8/install/kubernetes/talosctl" %}}).
 
 ## 5. Install Cozystack from the Private Registry
 
@@ -209,9 +209,6 @@ Continue with the [platform package]({{% ref "/docs/v1.8/getting-started/install
 
 ## 6. Configure Container Registry Mirrors for Tenant Kubernetes
 
-Tenant Kubernetes clusters use [Kamaji](https://kamaji.clastix.io/) for the control plane.
-The control plane components run as pods on the management cluster nodes,
-so they already use the registry mirrors configured in [step 2](#2-configure-container-registry-mirrors).
 
 Tenant **worker nodes** run as separate virtual machines with their own Talos instance.
 They are configured per worker pool, on the `KubernetesNodes` resource.

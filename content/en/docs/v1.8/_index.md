@@ -1,15 +1,15 @@
 ---
-title: "Cozystack v1.8 Documentation"
+title: "Документация Cozystack v1.8"
 linkTitle: "Cozystack v1.8"
-description: "Free PaaS platform and framework for building clouds"
+description: "Свободная платформа и фреймворк для построения облачных сред"
 taxonomyCloud: []
 cascade:
   type: docs
 weight: 10
 ---
 
-Cozystack is a free PaaS platform and framework for building clouds
+Cozystack это свободная PaaS-платформа для построения облачных инфраструктур.
 
-With Cozystack, you can transform your bunch of servers into an intelligent system with a simple REST API for spawning Kubernetes clusters, Database-as-a-Service, virtual machines, load balancers, and other services with ease.
+С Cozystack вы можете превратить набор серверов в интеллектуальную систему с простым REST API, позволяющим легко создавать кластеры Kubernetes, базы данных как услугу (DBaaS), виртуальные машины, балансировщики нагрузки и другие сервисы.
 
-You can use Cozystack to build your own cloud or to provide a cost-effective development environments.
+Используйте Cozystack для создания собственного облака как для продуктивной нагрузки, так и для предоставления недорогих сред разработки.

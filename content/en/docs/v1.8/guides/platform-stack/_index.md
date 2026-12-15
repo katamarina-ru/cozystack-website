@@ -1,15 +1,18 @@
 ---
-title: "Cozystack Platform Stack"
-linkTitle: "Platform Stack"
-description: "Components of the Cozystack platform stack: networking, storage, observability, databases, and managed services with licenses and technical descriptions."
+title: "Стек платформы Cozystack"
+linkTitle: "Стек платформы"
+description: "Компоненты стека платформы Cozystack: сеть, хранилище, наблюдаемость, базы данных и управляемые сервисы — с техническими описаниями и сведениями о лицензиях."
 weight: 15
 ---
 
-Cozystack is built from open-source components, layered from the operating system up to user-facing managed services.
-Some managed services pull upstream runtimes that are not open source, such as Percona Server for MongoDB under SSPL-1.0; see [Licenses](/docs/v1.8/operations/configuration/licenses/) for details.
-This page describes each component, its role in the platform, and its upstream license.
+Cozystack построен на компонентах с открытым исходным кодом, которые образуют несколько слоёв: от операционной системы до управляемых сервисов, доступных пользователям.
+Некоторые управляемые сервисы используют программное обеспечение сторонних проектов, которое не является открытым. Например, Percona Server for MongoDB распространяется по лицензии SSPL-1.0. Подробнее см. в разделе [Лицензии](/docs/v1.8/operations/configuration/licenses/).
+На этой странице описаны каждый компонент, его роль в платформе и лицензия, по которой его распространяет исходный проект.
 
-## Overview
+
+## Обзор
+
+Чтобы понять состав Cozystack, удобно рассматривать его как набор подсистем, расположенных слоями от hardware до пользовательских сервисов:
 
 ![Cozystack Architecture Layers](cozystack-layers.png)
 

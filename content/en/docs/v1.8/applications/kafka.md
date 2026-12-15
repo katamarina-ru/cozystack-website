@@ -1,5 +1,5 @@
 ---
-title: "Managed Kafka Service"
+title: "Управляемый сервис Kafka"
 linkTitle: "Kafka"
 weight: 50
 aliases:
@@ -36,9 +36,9 @@ Kafka 4 no longer accepts clients older than Kafka 2.1: upgrade such clients bef
 
 Neither lowering the `version` field on a running cluster nor rolling the app back to an earlier chart is supported: Strimzi refuses an in-place downgrade of the KRaft metadata version, and an earlier chart renders resources for an operator API this platform no longer serves. Take a backup before upgrading.
 
-## Parameters
+## Параметры
 
-### Common parameters
+### Общие параметры
 
 | Name          | Description                                                                                                                                                                                                                                                                                                                                                                                                                                         | Type     | Value   |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------- |
@@ -48,7 +48,7 @@ Neither lowering the `version` field on a running cluster nor rolling the app ba
 | `version`     | Kafka version to deploy. Upgrade-only: once a cluster's KRaft metadata is at a given version, Strimzi refuses an in-place downgrade, so lowering this on a running cluster (e.g. v4.3 back to v4.2) leaves the Kafka CR stuck in a reconcile error. Pick the target version at creation and only ever raise it.                                                                                                                                     | `string` | `v4.3`  |
 
 
-### Application-specific parameters
+### Параметры приложения
 
 | Name                   | Description                                                                                                                                                                                                                                                                                                                                                     | Type                | Value  |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ------ |
@@ -60,7 +60,7 @@ Neither lowering the `version` field on a running cluster nor rolling the app ba
 | `topics[i].config`     | Topic configuration.                                                                                                                                                                                                                                                                                                                                            | `*object`           | `null` |
 
 
-### Kafka configuration
+### Конфигурация Kafka
 
 | Name                          | Description                                                                                              | Type       | Value      |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------- | ---------- | ---------- |
@@ -82,9 +82,9 @@ Neither lowering the `version` field on a running cluster nor rolling the app ba
 | `schedulingClass` | Name of a SchedulingClass CR (cluster-scoped, group cozystack.io) used in place of the tenant's for this application's pods. A pod gets its class when it is created, so running pods keep theirs until they are recreated. Must be the tenant's own class or one listed in the tenant's `allowedSchedulingClasses`. Setting any other value is refused, and the pods of an application whose class is not, or no longer, in that list get the tenant's class. Empty means inherit from the tenant. | `string` | `""`  |
 
 
-## Parameter examples and reference
+## Примеры параметров и справочник
 
-### resources and resourcesPreset
+### resources и resourcesPreset
 
 `resources` sets explicit CPU and memory configurations for each replica.
 Every resource it leaves unset is taken from the preset defined in `resourcesPreset`.
@@ -95,8 +95,8 @@ resources:
   memory: 4Gi
 ```
 
-`resourcesPreset` sets named CPU and memory configurations for each replica.
-This setting is ignored if the corresponding `resources` value is set.
+`resourcesPreset` задает именованную конфигурацию ресурсов CPU и памяти для каждой реплики.
+Этот параметр игнорируется, если задано соответствующее значение `resources`.
 
 Presets follow a cloud-style `<series>.<size>` naming convention. Five series cover the full CPU-to-memory ratio range (`t1` 1:0.5, `c1` 1:1, `s1` 1:2, `u1` 1:4, `m1` 1:8) and each series ships eight sizes (`nano` through `4xlarge`). The legacy flat names (`nano`, `micro`, `small`, `medium`, `large`, `xlarge`, `2xlarge`) remain accepted as deprecated aliases and keep their original sizes, which do not follow one series: `nano` through `small` equal the `t1` sizes of the same name, while `medium` equals `c1.small` rather than `c1.medium`.
 

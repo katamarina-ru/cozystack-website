@@ -74,4 +74,4 @@ ETCD=kubernetes-demo-etcd
 
 The etcd-operator's [operations guide](https://github.com/cozystack/etcd-operator/blob/main/docs/operations.md) has more on members, scaling and recovery.
 
-To learn more about tenant nesting and shared services, read the [Tenants guide]({{% ref "/docs/v1.8/guides/tenants" %}}).
+Подробнее о вложенности tenant и общих сервисах см. в [руководстве по tenants]({{% ref "/docs/v1.8/guides/tenants" %}}).

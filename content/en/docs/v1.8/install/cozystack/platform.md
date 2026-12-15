@@ -1,21 +1,21 @@
 ---
-title: "Installing Cozystack as a Platform"
-linkTitle: "As a Platform"
-description: "Install Cozystack as a ready-to-use platform with all components managed automatically."
+title: "Установка Cozystack как платформы"
+linkTitle: "Как платформа"
+description: "Установите Cozystack как готовую к использованию платформу, где все компоненты управляются автоматически."
 weight: 10
 ---
 
-**The third step** in deploying a Cozystack cluster is to install Cozystack on a Kubernetes cluster that has been previously installed and configured on Talos Linux nodes.
-A prerequisite to this step is having [installed a Kubernetes cluster]({{% ref "/docs/v1.8/install/kubernetes" %}}).
+**Третий шаг** развертывания кластера Cozystack — установка Cozystack в кластер Kubernetes, ранее установленный и настроенный на узлах Talos Linux.
+Предварительное условие для этого шага — [установленный кластер Kubernetes]({{% ref "/docs/v1.8/install/kubernetes" %}}).
 
-If this is your first time installing Cozystack, consider starting with the [Cozystack tutorial]({{% ref "/docs/v1.8/getting-started" %}}).
+Если вы устанавливаете Cozystack впервые, рекомендуем начать с [руководства по Cozystack]({{% ref "/docs/v1.8/getting-started" %}}).
 
-To plan a production-ready installation, follow the guide below.
-It mirrors the tutorial in structure, but gives much more details and explains various installation options.
+Чтобы спланировать production-ready установку, следуйте руководству ниже.
+По структуре оно повторяет tutorial, но содержит гораздо больше деталей и объясняет разные варианты установки.
 
-## 1. Install Cozystack Operator
+## 1. Установка Cozystack Operator
 
-Install the Cozystack operator using Helm from the OCI registry:
+Установите Cozystack operator с помощью Helm из OCI registry:
 
 ```bash
 helm upgrade --install cozystack oci://ghcr.io/cozystack/cozystack/cozy-installer \
@@ -24,17 +24,17 @@ helm upgrade --install cozystack oci://ghcr.io/cozystack/cozystack/cozy-installe
   --create-namespace
 ```
 
-Replace `X.Y.Z` with the desired Cozystack version.
-You can find available versions on the [Cozystack releases page](https://github.com/cozystack/cozystack/releases).
+Замените `X.Y.Z` на нужную версию Cozystack.
+Доступные версии можно найти на [странице релизов Cozystack](https://github.com/cozystack/cozystack/releases).
 
-This installs the operator, CRDs, and creates the `PackageSource` resource.
+Эта команда устанавливает operator, CRD и создает ресурс `PackageSource`.
 
-### Installing on non-Talos OS
+### Установка на ОС без Talos
 
-By default, the Cozystack operator is configured to use the [KubePrism](https://www.talos.dev/{{< version-pin "talos_minor" >}}/kubernetes-guides/configuration/kubeprism/)
-feature of Talos Linux, which allows access to the Kubernetes API via a local address on the node.
+По умолчанию Cozystack operator настроен на использование функции [KubePrism](https://www.talos.dev/{{< version-pin "talos_minor" >}}/kubernetes-guides/configuration/kubeprism/)
+из Talos Linux, которая позволяет обращаться к Kubernetes API через локальный адрес на узле.
 
-If you're installing Cozystack on a system other than Talos Linux, set the operator variant during installation:
+Если вы устанавливаете Cozystack не на Talos Linux, укажите variant operator во время установки:
 
 ```bash
 helm upgrade --install cozystack oci://ghcr.io/cozystack/cozystack/cozy-installer \
@@ -46,20 +46,20 @@ helm upgrade --install cozystack oci://ghcr.io/cozystack/cozystack/cozy-installe
   --set cozystack.apiServerPort=6443
 ```
 
-Replace `<YOUR_API_SERVER_IP>` with the internal IP address of your Kubernetes API server (IP only, without protocol or port).
+Замените `<YOUR_API_SERVER_IP>` на внутренний IP-адрес вашего Kubernetes API server (только IP, без протокола и порта).
 
-For a complete guide on deploying Cozystack on generic Kubernetes distributions, see [Deploying Cozystack on Generic Kubernetes]({{% ref "/docs/v1.8/install/kubernetes/generic" %}}).
+Полное руководство по развертыванию Cozystack на generic-дистрибутивах Kubernetes см. в разделе [Развертывание Cozystack на Generic Kubernetes]({{% ref "/docs/v1.8/install/kubernetes/generic" %}}).
 
-## 2. Define and Apply Platform Package
+## 2. Описание и применение Platform Package
 
-Now that the operator is running, the next step is to define a Platform Package and apply it.
-The Platform Package is a `Package` resource that defines the [Cozystack variant]({{% ref "/docs/v1.8/operations/configuration/variants" %}}), [component settings]({{% ref "/docs/v1.8/operations/configuration/components" %}}),
-key network settings, exposed services, and other options.
+После запуска operator следующий шаг — описать Platform Package и применить его.
+Platform Package — это ресурс `Package`, который определяет [variant Cozystack]({{% ref "/docs/v1.8/operations/configuration/variants" %}}), [настройки компонентов]({{% ref "/docs/v1.8/operations/configuration/components" %}}),
+ключевые сетевые настройки, опубликованные сервисы и другие параметры.
 
-Cozystack configuration can be updated after installing it.
-However, some values, as shown below, are required for installation.
+Конфигурацию Cozystack можно обновлять после установки.
+Однако некоторые значения, показанные ниже, обязательны для установки.
 
-Here's a minimal example of **cozystack-platform.yaml**:
+Ниже минимальный пример **cozystack-platform.yaml**:
 
 ```yaml
 apiVersion: cozystack.io/v1alpha1
@@ -85,29 +85,30 @@ spec:
 ```
 
 {{% alert color="info" %}}
-The Package name **must** be `cozystack.cozystack-platform` to match the PackageSource created by the installer.
-You can verify available PackageSources with `kubectl get packagesource`.
+Имя Package **должно** быть `cozystack.cozystack-platform`, чтобы совпадать с PackageSource, созданным installer.
+Проверить доступные PackageSources можно командой `kubectl get packagesource`.
 {{% /alert %}}
 
+### 2.1. Выбор variant
 
-### 2.1. Choose a Variant
+Состав Cozystack определяется variant.
+Variant `isp-full` — самый полный: он охватывает все уровни от оборудования до managed applications.
+Выбирайте его, если развертываете Cozystack на bare metal или ВМ и хотите использовать все возможности платформы.
 
-The composition of Cozystack is defined by a variant.
-Variant `isp-full` is the most complete one, as it covers all layers from hardware to managed applications.
-Choose it if you deploy Cozystack on bare metal or VMs and if you want to use its full power.
+Если вы развертываете Cozystack в предоставленном Kubernetes-кластере или хотите развернуть только Kubernetes-кластер без сервисов,
+см. [обзор и сравнение variants]({{% ref "/docs/v1.8/operations/configuration/variants" %}}).
 
-If you deploy Cozystack on a provided Kubernetes cluster, or if you only want to deploy a Kubernetes cluster without services,
-refer to the [variants overview and comparison]({{% ref "/docs/v1.8/operations/configuration/variants" %}}).
+### 2.2. Тонкая настройка компонентов
 
-### 2.2. Fine-tune the Components
+Можно добавить дополнительные компоненты или убрать компоненты, включенные по умолчанию.
+См. [справочник components]({{% ref "/docs/v1.8/operations/configuration/components" %}}).
 
-You can add some optional components or remove ones that are included by default.
-Refer to the [components reference]({{% ref "/docs/v1.8/operations/configuration/components" %}}).
+Если вы развертываете платформу на ВМ или выделенных серверах облачного провайдера, скорее всего, нужно отключить MetalLB и
+включить специфичный для провайдера load balancer либо использовать другую сетевую конфигурацию.
+См. раздел [установка у конкретных провайдеров]({{% ref "/docs/v1.8/install/providers" %}}).
+В нем может быть полное руководство для вашего провайдера, которое можно использовать для развертывания production-ready кластера.
 
-If you deploy on VMs or dedicated servers of a cloud provider, you'll likely need to disable MetalLB and
-enable a provider-specific load balancer, or use a different network setup.
-Check out the [provider-specific installation]({{% ref "/docs/v1.8/install/providers" %}}) section.
-It may include a complete guide for your provider that you can use to deploy a production-ready cluster.
+### 2.3. Описание сетевой конфигурации
 
 ### 2.3. Choose a Storage Backend
 
@@ -150,12 +151,9 @@ To move an existing cluster from LINSTOR to Blockstor, see [Migrating from LINST
 
 ### 2.4. Define Network Configuration
 
-Replace `example.org` in `publishing.host` and `publishing.apiServerEndpoint` with a routable fully-qualified domain name (FQDN) that you control.
-If you only have a public IP, but no routable FQDN, use [nip.io](https://nip.io/) with dash notation.
-
-The following section contains sane defaults.
-Check that they match Talos node settings that you used in the previous steps.
-If you were using Talm to install Kubernetes, they should be the same.
+В следующем разделе приведены разумные значения по умолчанию.
+Проверьте, что они совпадают с настройками узлов Talos, которые вы использовали на предыдущих шагах.
+Если вы использовали Talm для установки Kubernetes, значения должны совпадать.
 
 ```yaml
 networking:
@@ -166,30 +164,30 @@ networking:
 ```
 
 {{% alert color="info" %}}
-Cozystack gathers anonymous usage statistics by default. Learn more about what data is collected and how to opt out in the [Telemetry Documentation]({{% ref "/docs/v1.8/operations/configuration/telemetry" %}}).
+Cozystack по умолчанию собирает анонимную статистику использования. Подробнее о том, какие данные собираются и как отказаться от сбора, см. в [документации по Telemetry]({{% ref "/docs/v1.8/operations/configuration/telemetry" %}}).
 {{% /alert %}}
 
 ### 2.5. Apply Platform Package
 
-Once the configuration file is ready, apply it:
+Когда конфигурационный файл будет готов, примените его:
 
 ```bash
 kubectl apply -f cozystack-platform.yaml
 ```
 
-As the installation goes on, you can track the logs of the operator:
+Во время установки можно отслеживать логи operator:
 
 ```bash
 kubectl logs -n cozy-system deploy/cozystack-operator -f
 ```
 
-Wait for a while, then check the status of installation:
+Подождите некоторое время, затем проверьте состояние установки:
 
 ```bash
 kubectl get hr -A
 ```
 
-Wait until all releases become to `Ready` state:
+Дождитесь, пока все releases перейдут в состояние `Ready`:
 
 ```console
 NAMESPACE                        NAME                        AGE    READY   STATUS
@@ -219,16 +217,16 @@ cozy-victoria-metrics-operator   victoria-metrics-operator   4m1s   True    Rele
 tenant-root                      tenant-root                 4m1s   True    Release reconciliation succeeded
 ```
 
-### Dividing Control Plane and Worker Nodes
+### Разделение узлов Control Plane и Worker
 
-Normally Cozystack requires at least three worker nodes to run workloads in HA mode. There are no tolerations in
-Cozystack components that will allow them to run on control-plane nodes.
+Обычно Cozystack требует как минимум три worker-узла для запуска workload'ов в HA mode. В компонентах
+Cozystack нет tolerations, которые позволили бы им запускаться на узлах control plane.
 
-However, it's common to have only three nodes for testing purposes. Or you might only have big hardware nodes, and you
-want to use them for both control-plane and worker workloads. In this case, you have to remove the control-plane taint
-from the nodes.
+Однако для тестирования часто используется всего три узла. Либо у вас могут быть только крупные аппаратные узлы, и вы
+хотите использовать их одновременно для control-plane и worker workload'ов. В этом случае нужно удалить control-plane taint
+с узлов.
 
-Example of removing control-plane taint from the nodes:
+Пример удаления control-plane taint с узлов:
 
 ```bash
 kubectl taint nodes --all node-role.kubernetes.io/control-plane-
@@ -241,10 +239,11 @@ Cozystack provides [LINSTOR](https://github.com/LINBIT/linstor-server) as a stor
 
 In the following steps, we'll access the storage interface, create storage pools, and define storage classes.
 
+На следующих шагах мы получим доступ к интерфейсу LINSTOR, создадим storage pools и определим storage classes.
 Both backends speak the same command grammar, so the steps below differ only in which client you run. The backend tabs on this page are linked: pick one in [step 2.3](#23-choose-a-storage-backend) or in any step below, and the rest switch with it.
 
 
-### 3.1. Check Storage Devices
+### 3.1. Проверка устройств хранения
 
 {{< tabs name="devices_client" sync="storage-backend" >}}
 {{% tab name="LINSTOR" %}}
@@ -288,7 +287,9 @@ linstor physical-storage list
 {{% /tab %}}
 {{% tab name="Blockstor" %}}
 `blockstor` is a standalone client that talks to the Kubernetes API directly, so there is no controller pod to exec into and no alias to set: it reads your kubeconfig the way `kubectl` does. Download the binary for your platform from a [Blockstor release](https://github.com/cozystack/blockstor/releases) of the version your Cozystack release deploys. The command grammar is LINSTOR's, short forms included. Under Cozystack, Blockstor runs in `cozy-linstor`, so set `export BLOCKSTOR_NAMESPACE=cozy-linstor` for the commands that read its Secrets, such as `blockstor encryption`.
+### 3.2. Создание Storage Pools
 
+1. Создайте storage pools с помощью ZFS или LVM.
 Check the client reaches the cluster:
 
 ```bash
@@ -336,9 +337,9 @@ linstor ps cdp zfs srv3 /dev/sdb --pool-name data --storage-pool data
 It is [recommended](https://github.com/LINBIT/linstor-server/issues/463#issuecomment-3401472020) to set `failmode=continue` on ZFS storage pools, so DRBD handles a disk failure rather than ZFS:
 
 ```bash
-kubectl exec -ti -n cozy-linstor pod/linstor-satellite.srv1 -- zpool set failmode=continue data
-kubectl exec -ti -n cozy-linstor pod/linstor-satellite.srv2 -- zpool set failmode=continue data
-kubectl exec -ti -n cozy-linstor pod/linstor-satellite.srv3 -- zpool set failmode=continue data
+kubectl exec -ti -n cozy-linstor ds/linstor-satellite.srv1 -- zpool set failmode=continue data
+kubectl exec -ti -n cozy-linstor ds/linstor-satellite.srv2 -- zpool set failmode=continue data
+kubectl exec -ti -n cozy-linstor ds/linstor-satellite.srv3 -- zpool set failmode=continue data
 ```
 
 **LVM:**
@@ -478,7 +479,7 @@ Create storage classes, one of which should be the default class.
     kubectl get storageclasses
     ```
 
-    Example output:
+    Пример вывода:
 
     ```console
     NAME              PROVISIONER              RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
@@ -493,6 +494,7 @@ Create storage classes, one of which should be the default class.
 Next, we will configure how the Cozystack cluster can be accessed.
 This step has two options depending on your available infrastructure:
 
+### 3.3. Создание Storage Classes
 -   For your own bare metal or self-hosted VMs, choose the MetalLB option.
     MetalLB is Cozystack's default load balancer.
 -   For VMs and dedicated servers from cloud providers, choose the public IP setup.
@@ -558,7 +560,10 @@ spec:
   ipAddressPools:
     - cozystack
 ```
+## 4. Настройка сети
 <br/>
+Далее настроим доступ к кластеру Cozystack.
+На этом шаге есть два варианта в зависимости от доступной инфраструктуры:
 
 Apply changes.
 
@@ -593,6 +598,7 @@ metadata:
   name: cozystack
   namespace: cozy-metallb
 spec:
+
   ipAddressPools:
   - cozystack
 ```
@@ -618,6 +624,7 @@ kubectl patch -n tenant-root tenants.apps.cozystack.io root --type=merge -p '
 
 To confirm successful configuration, check the HelmReleases `ingress` and `ingress-nginx-system`:
 
+
 ```bash
 kubectl -n tenant-root get hr ingress ingress-nginx-system
 ```
@@ -629,17 +636,20 @@ ingress                47m   True    Helm upgrade succeeded for release tenant-r
 ingress-nginx-system   47m   True    Helm upgrade succeeded for release tenant-root/ingress-nginx-system.v2 with chart cozy-ingress-nginx@0.35.1
 ```
 
+
 Next, check the state of service `root-ingress-controller`:
 
 ```bash
 kubectl -n tenant-root get svc root-ingress-controller
 ```
 
+
 The service should be deployed as `TYPE: LoadBalancer` and have correct external IP:
 
 ```console
 NAME                      TYPE           CLUSTER-IP      EXTERNAL-IP       PORT(S)          AGE
 root-ingress-controller   LoadBalancer   10.96.91.83     192.168.100.200   80/TCP,443/TCP   48m
+
 ```
 
 ### 4.b. Node Public IP Setup
@@ -651,11 +661,13 @@ If public IPs are provided with a 1:1 NAT, as some clouds do, use IP addresses o
 
 Here we will use `192.168.100.11`, `192.168.100.12`, and `192.168.100.13`.
 
+
 First, patch the Platform Package with IPs to expose:
 
 ```bash
 kubectl patch packages.cozystack.io cozystack.cozystack-platform --type=merge -p '{
   "spec": {
+
     "components": {
       "platform": {
         "values": {
@@ -666,6 +678,7 @@ kubectl patch packages.cozystack.io cozystack.cozystack-platform --type=merge -p
               "192.168.100.13"
             ]
           }
+
         }
       }
     }
@@ -673,7 +686,8 @@ kubectl patch packages.cozystack.io cozystack.cozystack-platform --type=merge -p
 }'
 ```
 
-Next, enable `ingress` for the root tenant:
+
+Затем включите `ingress` для root tenant:
 
 ```bash
 kubectl patch -n tenant-root tenants.apps.cozystack.io root --type=merge -p '{
@@ -683,23 +697,23 @@ kubectl patch -n tenant-root tenants.apps.cozystack.io root --type=merge -p '{
 }'
 ```
 
-After that, your Ingress will be available on the specified IPs.
-Check it in the following way:
+После этого Ingress будет доступен на указанных IP.
+Проверьте это следующим образом:
 
 ```bash
 kubectl get svc -n tenant-root root-ingress-controller
 ```
 
-The service should be deployed as `TYPE: ClusterIP` and have the full range of external IPs:
+Сервис должен быть развернут как `TYPE: ClusterIP` и иметь полный диапазон external IP:
 
 ```console
 NAME                     TYPE       CLUSTER-IP   EXTERNAL-IP                                   PORT(S)         AGE
 root-ingress-controller  ClusterIP  10.96.91.83  192.168.100.11,192.168.100.12,192.168.100.13  80/TCP,443/TCP  48m
 ```
 
-## 5. Finalize Installation
+## 5. Завершение установки
 
-### 5.1. Setup Root Tenant Services
+### 5.1. Настройка сервисов Root Tenant
 
 Enable `ingress` and `monitoring` for the root tenant:
 
@@ -716,15 +730,16 @@ With `ingress.rootEnabled: false`, drop `"ingress": true` from this patch.
 Tenant Kubernetes clusters do not need `etcd` in any tenant: each cluster runs
 [its own etcd]({{% ref "/docs/v1.8/kubernetes/etcd" %}}).
 
-### 5.2. Check the Cluster State and composition
+### 5.2. Проверка состояния и состава кластера
 
-Check the provisioned persistent volumes:
+Проверьте созданные persistent volumes:
 
 ```bash
 kubectl get pvc -n tenant-root
 ```
 
-example output:
+пример вывода:
+
 ```console
 NAME                                     STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
 grafana-db-1                             Bound    pvc-7b3f4e23-228a-46fd-b820-d033ef4679af   10Gi       RWO            local          <unset>                 2m41s
@@ -739,14 +754,13 @@ vmstorage-db-vmstorage-shortterm-0       Bound    pvc-cee3a2a4-5680-4880-bc2a-85
 vmstorage-db-vmstorage-shortterm-1       Bound    pvc-d55c235d-cada-4c4a-8299-e5fc3f161789   10Gi       RWO            local          <unset>                 2m41s
 ```
 
-Check that all pods are running:
-
+Проверьте, что все pods запущены:
 
 ```bash
 kubectl get pod -n tenant-root
 ```
 
-Example output:
+Пример вывода:
 
 ```console
 NAME                                           READY   STATUS    RESTARTS       AGE
@@ -774,59 +788,61 @@ vmstorage-shortterm-0                          1/1     Running   0              
 vmstorage-shortterm-1                          1/1     Running   0              2m31s
 ```
 
-Now you can get the public IP of ingress controller:
+Теперь можно получить public IP ingress controller:
 
 ```bash
 kubectl get svc -n tenant-root root-ingress-controller
 ```
 
-example output:
+пример вывода:
+
 ```console
 NAME                      TYPE           CLUSTER-IP     EXTERNAL-IP       PORT(S)                      AGE
 root-ingress-controller   LoadBalancer   10.96.16.141   192.168.100.200   80:31632/TCP,443:30113/TCP   3m33s
 ```
 
-### 5.3 Access the Cozystack Dashboard
+### 5.3 Доступ к Cozystack Dashboard
 
-If you included `dashboard` in `publishing.exposedServices` of your Platform Package, the Cozystack Dashboard should already be available.
+Если вы включили `dashboard` в `publishing.exposedServices` вашего Platform Package, Cozystack Dashboard уже должен быть доступен.
 
-If the initial Package did not include it, patch the Platform Package:
+Если исходный Package не включал его, примените patch к Platform Package:
 
 ```bash
 kubectl patch packages.cozystack.io cozystack.cozystack-platform --type=json \
   -p '[{"op": "add", "path": "/spec/components/platform/values/publishing/exposedServices/-", "value": "dashboard"}]'
 ```
 
-Open `dashboard.example.org` to access the system dashboard, where `example.org` is your domain specified for `tenant-root`.
-There you will see a login window which expects an authentication token.
+Откройте `dashboard.example.org`, чтобы получить доступ к системному dashboard, где `example.org` — ваш домен, указанный для `tenant-root`.
+Там вы увидите окно входа, которое ожидает authentication token.
 
-Get the authentication token for `tenant-root`:
+Получите authentication token для `tenant-root`:
 
 ```bash
 kubectl get secret -n tenant-root tenant-root -o go-template='{{ printf "%s\n" (index .data "token" | base64decode) }}'
 ```
 
-Log in using the token.
-Now you can use the dashboard as an administrator.
+Войдите с помощью token.
+Теперь dashboard доступен вам как администратору.
 
-Further on, you will be able to:
+Далее вы сможете:
 
--   Set up OIDC to authenticate with it instead of tokens.
--   Create user tenants and grant users access to them via tokens or OIDC.
+- Настроить OIDC для аутентификации вместо tokens.
+- Создавать user tenants и предоставлять пользователям доступ к ним через tokens или OIDC.
 
-### 5.4 Access metrics in Grafana
+### 5.4 Доступ к метрикам в Grafana
 
-Use `grafana.example.org` to access the system monitoring, where `example.org` is your domain specified for `tenant-root`.
-In this example, `grafana.example.org` is located at 192.168.100.200.
+Используйте `grafana.example.org` для доступа к системному мониторингу, где `example.org` — ваш домен, указанный для `tenant-root`.
+В этом примере `grafana.example.org` находится по адресу 192.168.100.200.
 
 - login: `admin`
-- request a password:
+- запросите password:
+
   ```bash
   kubectl get secret -n tenant-root grafana-admin-password -o go-template='{{ printf "%s\n" (index .data "password" | base64decode) }}'
   ```
 
+## Следующие шаги
 
-## Next Steps
-
--   [Configure OIDC]({{% ref "/docs/v1.8/operations/oidc/" %}}).
--   [Create a user tenant]({{% ref "/docs/v1.8/getting-started/create-tenant" %}}).
+- [Настройте OIDC]({{% ref "/docs/v1.8/operations/oidc/" %}}).
+- [Создайте user tenant]({{% ref "/docs/v1.8/getting-started/create-tenant" %}}).
+nant" %}}).

@@ -1,54 +1,54 @@
 ---
-title: "4. Create a User Tenant and Configure Access"
-linkTitle: "4. Create User Tenant"
-description: "Create a user tenant, the foundation of RBAC in Cozystack, and get access to it via dashboard and Cozystack API."
+title: "4. Создание пользовательского tenant'а и настройка доступа"
+linkTitle: "4. Создание tenant'а"
+description: "Создайте пользовательский tenant — основу RBAC в Cozystack — и получите доступ к нему через дашборд и Cozystack API."
 weight: 40
 ---
 
-## Objectives
+## Цели
 
-At this step of the tutorial, you will create a user tenant — a space for users to deploy applications and VMs.
-You will also get tenant credentials and log in as a user with access to this tenant.
+На этом шаге вы создадите пользовательский tenant — пространство, в котором пользователи смогут развёртывать приложения и виртуальные машины.
+Вы также получите учётные данные tenant'а и войдёте как пользователь с доступом к этому tenant'у.
 
-## Prerequisites
+## Предварительные требования
 
-Before you begin:
+Перед началом:
 
 
--   Complete the previous steps of the tutorial to get 
-    a [Cozystack cluster]({{% ref "/docs/v1.8/getting-started/install-cozystack" %}}) running,
-    with storage, networking, and management dashboard configured.
+-   Завершите предыдущие шаги руководства, чтобы получить работающий
+    [кластер Cozystack]({{% ref "./install-cozystack" %}}),
+    в котором уже настроены хранилище, сеть и управляющий дашборд.
     
--   Make sure you can access the dashboard, as described in the
-    [previous step of the tutorial]({{% ref "/docs/v1.8/getting-started/install-cozystack" %}}).
+-   Убедитесь, что у вас есть доступ к дашборду, как описано на
+    [предыдущем шаге руководства]({{% ref "./install-cozystack" %}}).
     
--   If you're using OIDC, users and roles must be configured.
-    See the [OIDC guide]({{% ref "/docs/v1.8/operations/oidc" %}}) for details on how to work with the built-in OIDC server.
+-   Если вы используете OIDC, пользователи и роли уже должны быть настроены.
+    Подробности о работе со встроенным OIDC-сервером см. в [руководстве по OIDC]({{% ref "/docs/v1.8/operations/oidc" %}}).
 
-During [Kubernetes installation]({{% ref "/docs/v1.8/getting-started/install-kubernetes" %}}) for Cozystack, 
-you should have obtained the administrative `kubeconfig` file for your new cluster.
-Keep it at hand — it may be useful later for troubleshooting.
-However, for day-to-day operations, you'll want to create user-specific credentials.
+Во время [установки Kubernetes]({{% ref "./install-kubernetes" %}}) для Cozystack
+вы должны были получить административный файл `kubeconfig` для нового кластера.
+Держите его под рукой — позже он может пригодиться для диагностики.
+Однако для повседневной работы лучше создать отдельные пользовательские учётные данные.
 
 
-## Introduction
+## Введение
 
-Tenants are the isolation mechanism in Cozystack.
-They are used to separate clients, teams, or environments.
-Each tenant has its own set of applications and one or more nested Kubernetes clusters.
-Tenant users have full access to their clusters.
-Optionally, you can configure quotas for each tenant to limit resource usage and prevent overconsumption.
+Tenant'ы — это механизм изоляции в Cozystack.
+Они используются для разделения клиентов, команд или окружений.
+У каждого tenant'а есть собственный набор приложений и один или несколько вложенных Kubernetes-кластеров.
+Пользователи tenant'а имеют полный доступ к своим кластерам.
+При необходимости вы можете настроить квоты для каждого tenant'а, чтобы ограничить потребление ресурсов и избежать перерасхода.
 
 To learn more about tenants, read the [Core Concepts]({{% ref "/docs/v1.8/guides/concepts#tenant" %}}) guide.
 
 
-## Create a Tenant
+## Создание tenant'а
 
-Tenants are created using the Cozystack application named `Tenant`.
-After installation, Cozystack includes a built-in tenant called `tenant-root`.
-This root tenant is reserved for platform administrators and should only be used to create child tenants.
-Although it’s technically possible to install applications in `tenant-root`,
-doing so is **not recommended** for production environments.
+Tenant'ы создаются с помощью приложения Cozystack с именем `Tenant`.
+После установки в Cozystack уже существует встроенный tenant `tenant-root`.
+Этот корневой tenant зарезервирован для администраторов платформы и должен использоваться только для создания дочерних tenant'ов.
+Технически установить приложения в `tenant-root` можно,
+но для production-окружений это **не рекомендуется**.
 
 {{< tabs name="create_tenant" >}}
 {{% tab name="Using Dashboard" %}}
@@ -77,9 +77,9 @@ doing so is **not recommended** for production environments.
 
 {{% /tab %}}
 
-{{% tab name="Using kubectl" %}}
+{{% tab name="Через kubectl" %}}
 
-Create a HelmRelease manifest for the tenant. You can use a manifest created via the dashboard as a starting point:
+Создайте манифест HelmRelease для tenant'а. В качестве отправной точки можно взять манифест, созданный через дашборд:
 
 ```yaml
 apiVersion: helm.toolkit.fluxcd.io/v2
@@ -107,12 +107,12 @@ spec:
     seaweedfs: false
 ```
 
-Apply the manifest:
+Примените манифест:
 
 ```bash
-# Use the kubeconfig for the root tenant
+# Используйте kubeconfig корневого tenant'а
 export KUBECONFIG=./kubeconfig-tenant-root
-# Apply the manifest
+# Примените манифест
 kubectl -n tenant-root apply -f hr-tenant-team1.yaml
 ```
 
@@ -131,45 +131,45 @@ with `policy.cozystack.io/allow-to-apiserver: "true"` or
 in the upgrade notes for the full table and a worked example.
 {{% /alert %}}
 
-You can assist tenant users with installing database applications or nested Kubernetes clusters.
-As an administrator, you can switch context in the dashboard to access any tenant.
-Tenant users, however, can only access their own tenant and any child tenants.
+Вы можете помогать пользователям tenant'ов с установкой баз данных или вложенных Kubernetes-кластеров.
+Администратор может переключать контекст в дашборде и получать доступ к любому tenant'у.
+Пользователи tenant'а, в свою очередь, могут работать только со своим tenant'ом и его дочерними tenant'ами.
 
 
-## Get Tenant Kubeconfig
+## Получение kubeconfig tenant'а
 
-Tenant users need a kubeconfig file to access their Kubernetes cluster.
-The method to retrieve it depends on whether OIDC is enabled in your Cozystack setup.
+Пользователям tenant'а нужен файл kubeconfig для доступа к своему Kubernetes-кластеру.
+Способ его получения зависит от того, включён ли OIDC в вашей установке Cozystack.
 
-### With OIDC Enabled
+### Если OIDC включён
 
-You can retrieve the kubeconfig file directly from the dashboard, as described in the
-[OIDC guide]({{% ref "/docs/v1.8/operations/oidc/enable_oidc#step-4-retrieve-kubeconfig" %}}).
+Вы можете получить kubeconfig напрямую из дашборда, как описано в
+[руководстве по OIDC]({{% ref "/docs/v1.8/operations/oidc/enable_oidc#step-4-retrieve-kubeconfig" %}}).
 
-### Without OIDC
+### Если OIDC выключен
 
-As an administrator, you'll need to retrieve a service account token from the tenant namespace.
-The secret holding the token has the same name as the tenant.
+В этом случае администратору нужно получить токен service account из namespace tenant'а.
+Секрет с токеном имеет то же имя, что и tenant.
 
-To retrieve the token for a tenant named `team1`, run:
+Чтобы получить токен для tenant'а с именем `team1`, выполните:
 
 ```bash
 kubectl -n tenant-team1 get secret tenant-team1 -o json | jq -r '.data.token | @base64d'
 ```
 
-Next, insert this token into a kubeconfig template, and save the file as `kubeconfig-tenant-<name>.yaml`.
+Затем подставьте этот токен в шаблон kubeconfig и сохраните файл под именем `kubeconfig-tenant-<name>.yaml`.
 
-Make sure to also set the default namespace to the tenant name.
-Many GUI clients will display permission errors if the namespace is not explicitly defined.
+Обязательно задайте namespace по умолчанию равным имени tenant'а.
+Многие GUI-клиенты будут показывать ошибки доступа, если namespace не указан явно.
 
-The same token can also be used by the tenant user to log into the Cozystack dashboard if OIDC is disabled.
+Тот же токен можно использовать и для входа пользователя tenant'а в дашборд Cozystack, если OIDC отключён.
 
-### Get Nested Kubernetes Kubeconfig
+### Получение kubeconfig вложенного Kubernetes
 
-In general, administrators do **not** need to retrieve kubeconfig files for nested Kubernetes clusters.
+Как правило, администраторам **не нужно** получать kubeconfig для вложенных Kubernetes-кластеров.
 
-These clusters are installed by the tenant user, within their own tenant namespace.
-Tenant users have full control over their nested Kubernetes environments.
+Такие кластеры устанавливаются самим пользователем tenant'а внутри его namespace.
+Пользователи tenant'а полностью контролируют свои вложенные Kubernetes-окружения.
 
-To access a nested Kubernetes cluster, the tenant user can download the kubeconfig file
-directly from the corresponding application's page in the dashboard.
+Чтобы получить доступ к вложенному Kubernetes-кластеру, пользователь tenant'а может скачать kubeconfig
+прямо со страницы соответствующего приложения в дашборде.

@@ -1,7 +1,7 @@
 ---
-title: "Storage Subsystem Guides"
-linkTitle: "Storage"
-description: "Operational guides on the storage subsystem"
+title: "Руководства по подсистеме хранения"
+linkTitle: "Хранилище"
+description: "Практические руководства по подсистеме хранения"
 weight: 55
 aliases:
   - /docs/v1.8/operations/storage

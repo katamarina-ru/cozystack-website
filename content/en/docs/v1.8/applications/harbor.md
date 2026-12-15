@@ -1,6 +1,6 @@
 ---
-title: "Managed Harbor Container Registry"
-linkTitle: "Harbor Container Registry"
+title: "Управляемый реестр контейнеров Harbor"
+linkTitle: "Реестр контейнеров Harbor"
 weight: 50
 ---
 
@@ -11,25 +11,25 @@ source: https://github.com/cozystack/cozystack/blob/release-1.8/packages/apps/ha
 -->
 
 
-Harbor is an open-source trusted cloud-native registry project that stores, signs, and scans content.
+Harbor — это доверенный cloud-native-реестр с открытым исходным кодом для хранения, подписывания и сканирования содержимого.
 
-## Prerequisites
+## Предварительные требования
 
 The Cozystack Harbor app stores its registry data exclusively in S3-compatible object storage: the chart pins the registry backend to S3 and exposes no filesystem option. That bucket is provisioned through COSI (`objectstorage.k8s.io`) from a SeaweedFS deployment, so before deploying Harbor the tenant must have SeaweedFS available — enabled on the same tenant or inherited from a parent tenant (the resolved class is propagated down the tenant tree, surfaced as the `namespace.cozystack.io/seaweedfs` namespace label).
 
-Enable it by setting `seaweedfs: true` on the tenant (or a parent tenant):
+Включите SeaweedFS, задав `seaweedfs: true` для tenant (или родительского tenant):
 
 ```yaml
 seaweedfs: true
 ```
 
-Without object storage in the tenant chain, Harbor cannot provision its registry bucket: the `<release>-registry` `BucketClaim`/`BucketAccess` never produces the `<release>-registry-bucket` credentials secret, so the Harbor `HelmRelease` stays unreconciled, waiting on `BucketInfo`.
+Если в цепочке tenants нет объектного хранилища, Harbor не может подготовить бакет реестра: ресурсы `<release>-registry` типов `BucketClaim`/`BucketAccess` так и не создают Secret с учетными данными `<release>-registry-bucket`, поэтому `HelmRelease` Harbor не может перейти в согласованное состояние и ожидает `BucketInfo`.
 
 > `storageClass` is annotated as immutable in the chart schema — see [storageClass immutability](https://cozystack.io/docs/v1/operations/storage-class-immutability/) for the contract and which consumers enforce it.
 
-## Parameters
+## Параметры
 
-### Common parameters
+### Общие параметры
 
 | Name                  | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Type       | Value |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | ----- |
@@ -38,7 +38,7 @@ Without object storage in the tenant chain, Harbor cannot provision its registry
 | `storageClass`        | StorageClass used to store the data.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `string`   | `""`  |
 
 
-### Component configuration
+### Настройка компонентов
 
 | Name                          | Description                                                                                                                                                                                                                                               | Type       | Value      |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ---------- |

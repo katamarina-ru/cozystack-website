@@ -1,7 +1,7 @@
 ---
-title: "Managed (Tenant) Kubernetes"
-linkTitle: "Managed Kubernetes"
-description: "Learn to deploy and use isolated managed Kubernetes clusters in Cozystack."
+title: "Управляемый (tenant) Kubernetes"
+linkTitle: "Управляемый Kubernetes"
+description: "Как развернуть и использовать изолированные управляемые Kubernetes-кластеры в Cozystack."
 weight: 40
 aliases:
   - /docs/reference/applications/kubernetes
@@ -14,71 +14,70 @@ source: https://github.com/cozystack/cozystack/blob/release-1.8/packages/apps/ku
 -->
 
 
-## Managed Kubernetes in Cozystack
+## Управляемый Kubernetes в Cozystack
 
-Whenever you want to deploy a custom containerized application in Cozystack, it's best to deploy it to a managed Kubernetes cluster.
+Если вам нужно развернуть собственное контейнеризованное приложение в Cozystack, лучше всего размещать его в управляемом Kubernetes-кластере.
 
-Cozystack deploys and manages Kubernetes-as-a-service as standalone applications within each tenant’s isolated environment.
-In Cozystack, such clusters are named tenant Kubernetes clusters, while the base Cozystack cluster is called a management or root cluster.
-Tenant clusters are fully separated from the management cluster and are intended for deploying tenant-specific or customer-developed applications.
+Cozystack разворачивает Kubernetes-as-a-Service и управляет им как самостоятельным приложением внутри изолированной среды каждого тенант.
+В Cozystack такие кластеры называются тенант-кластерами Kubernetes, а базовый кластер Cozystack — management-кластером или root-кластером.
+Тенант-кластеры полностью отделены от management-кластера и предназначены для приложений конкретного tenant или приложений, разработанных заказчиком.
 
 Within a tenant cluster, users can take advantage of LoadBalancer services and easily provision physical volumes as needed. The control plane runs in containers in the management cluster, and the worker nodes are virtual machines, grouped into pools that are separate `KubernetesNodes` resources.
 
 Kubernetes version in tenant clusters is independent of Kubernetes in the management cluster. Users choose the Kubernetes minor version, from 1.31 to 1.35, and the chart deploys the patch release it pins for that minor.
 
-## Why Use a Managed Kubernetes Cluster?
+## Зачем использовать управляемый Kubernetes-кластер
 
-Kubernetes has emerged as the industry standard, providing a unified and accessible API, primarily utilizing YAML for configuration.
-This means that teams can easily understand and work with Kubernetes, streamlining infrastructure management.
+Kubernetes стал отраслевым стандартом: он предоставляет единый и понятный API, а для конфигурации в основном использует YAML.
+Благодаря этому команды проще понимают Kubernetes и работают с ним, а управление инфраструктурой становится более предсказуемым.
 
-Kubernetes leverages robust software design patterns, enabling continuous recovery in any scenario through the reconciliation method.
-Additionally, it ensures seamless scaling across a multitude of servers,
-addressing the challenges posed by complex and outdated APIs found in traditional virtualization platforms.
-This managed service eliminates the need for developing custom solutions or modifying source code, saving valuable time and effort.
+Kubernetes использует устойчивые архитектурные паттерны и обеспечивает непрерывное восстановление системы в любых сценариях за счёт механизма reconciliation.
+Кроме того, он позволяет прозрачно масштабироваться на множество серверов и снимает проблемы, характерные для сложных и устаревших API традиционных платформ виртуализации.
+Управляемый сервис убирает необходимость разрабатывать собственные решения или изменять исходный код, экономя время и усилия.
 
-The Managed Kubernetes Service in Cozystack offers a streamlined solution for efficiently managing server workloads.
+Управляемый сервис Kubernetes в Cozystack дает удобный способ эффективно управлять серверными рабочими нагрузками.
 
-## Starting Work
+## Начало работы
 
-Once the tenant Kubernetes cluster is ready, you can get a kubeconfig file to work with it.
-It can be done via UI or a `kubectl` request:
+Когда тенант-кластер Kubernetes готов, получите kubeconfig для работы с ним.
+Это можно сделать через UI или запросом `kubectl`:
 
--   Open the Cozystack dashboard, switch to your tenant, find and open the application page. Copy one of the config files from the **Secrets** section.
--   Run the following command (using the management cluster kubeconfig):
+-   Откройте дашборд Cozystack, переключитесь в свой тенант, найдите и откройте страницу приложения. Скопируйте один из config-файлов из раздела **Secrets**.
+-   Выполните следующую команду, используя kubeconfig management-кластера:
 
     ```bash
     kubectl get tenantsecret -n tenant-<name> kubernetes-<clusterName>-admin-kubeconfig -o go-template='{{ printf "%s\n" (index .data "admin.conf" | base64decode) }}' > admin.conf
     ```
 
-There are several kubeconfig options available:
+Доступно несколько вариантов kubeconfig:
 
--   `admin.conf` — The standard kubeconfig for accessing your new cluster.
-    You can create additional Kubernetes users using this configuration.
--   `admin.svc` — Same token as `admin.conf`, but with the API server address set to the internal service name.
-    Use it for applications running inside the cluster that need API access.
--   `super-admin.conf` — Similar to `admin.conf`, but with extended administrative permissions.
-    Intended for troubleshooting and cluster maintenance tasks.
--   `super-admin.svc` — Same as `super-admin.conf`, but pointing to the internal API server address.
+-   `admin.conf` — стандартный kubeconfig для доступа к новому кластеру.
+    С его помощью можно создавать дополнительных пользователей Kubernetes.
+-   `admin.svc` — тот же token, что и в `admin.conf`, но адрес API server указывает на внутреннее имя service.
+    Используйте его для приложений, которые работают внутри кластера и которым нужен доступ к API.
+-   `super-admin.conf` — похож на `admin.conf`, но с расширенными административными правами.
+    Предназначен для диагностики неисправностей и задач обслуживания кластера.
+-   `super-admin.svc` — то же, что `super-admin.conf`, но с указанием на внутренний адрес API server.
 
-## Implementation Details
+## Детали реализации
 
-A tenant Kubernetes cluster in Cozystack is essentially Kubernetes-in-Kubernetes.
-Deploying it involves the following components:
+Тенант-кластер Kubernetes в Cozystack по сути является Kubernetes-in-Kubernetes.
+При его развертывании используются следующие компоненты:
 
--   **Kamaji Control Plane**: [Kamaji](https://kamaji.clastix.io/) is an open-source project that facilitates the deployment
-    of Kubernetes control planes as pods within a root cluster.
-    Each control plane pod includes essential components like `kube-apiserver`, `controller-manager`, and `scheduler`,
-    allowing for efficient multi-tenancy and resource utilization.
+-   **Kamaji Control Plane**: [Kamaji](https://kamaji.clastix.io/) — open-source проект, который упрощает развертывание
+    Kubernetes control planes в виде pod внутри root-кластера.
+    Каждый control plane pod включает базовые компоненты вроде `kube-apiserver`, `controller-manager` и `scheduler`,
+    что помогает эффективно использовать multi-tenancy и ресурсы.
 
 -   **Etcd**: each cluster runs its own etcd, an `EtcdCluster` named `<release>-etcd` built with the cozystack [etcd-operator](https://github.com/cozystack/etcd-operator), and its own Kamaji `DataStore` named `<namespace>.<release>`; both are created and deleted with the cluster. `etcd.replicas` chooses three members (the default) or one. Each member starts at 1000m CPU and 512Mi memory limits with a 4Gi volume, counted against the tenant's quota; where a VerticalPodAutoscaler runs, it sizes each member's requests as it is recreated, up to 5000m CPU and 8Gi memory divided by the platform's CPU and memory allocation ratios (500m and 8Gi at the default ratios of 10 and 1), with the limits scaled in proportion. The platform administrator picks the volume's StorageClass for each of the two shapes, through the `_cluster` keys `etcd-storage-class-local` (three members) and `etcd-storage-class-replicated` (one member); without them it is the namespace default. A cluster whose control plane already runs on the shared etcd of its tenant (`Tenant.spec.etcd`) keeps that etcd, and nothing moves it. A backup through the `Kubernetes` backup strategy dumps the cluster's key prefix from whichever DataStore it runs on, its own etcd or a shared one.
 
 -   **Worker Nodes**: worker nodes are virtual machines running Talos Linux that join the tenant cluster. They come in pools, and each pool is a separate `KubernetesNodes` resource that names this cluster and sets its own size, disk, Talos image and scaling bounds; this application creates no worker nodes itself. With `substrate: kubevirt` the virtual machines run on KubeVirt in the management cluster, and with `substrate: proxmox` on an external Proxmox VE cluster.
 
--   **Cluster API**: Cozystack is using the [Kubernetes Cluster API](https://cluster-api.sigs.k8s.io/) to provision the components of a cluster.
+-   **Cluster API**: Cozystack использует [Kubernetes Cluster API](https://cluster-api.sigs.k8s.io/) для подготовки компонентов кластера.
 
-This architecture ensures isolated, scalable, and efficient tenant Kubernetes environments.
+Такая архитектура обеспечивает изолированные, масштабируемые и эффективные тенант-среды Kubernetes.
 
-See the reference for components utilized in this service:
+Справочные материалы по компонентам, которые используются в этом сервисе:
 
 - [Kamaji Control Plane](https://kamaji.clastix.io)
 - [Kamaji — Cluster API](https://kamaji.clastix.io/cluster-api/)
@@ -117,9 +116,10 @@ A storage shared between tenants cannot be scoped: `Datastore.Allocate` on it is
 
 `proxmox.insecure` defaults to `false`: the controllers verify the hypervisor's certificate. A stock Proxmox VE install serves a self-signed one, so either set `insecure: true` for it or install a certificate the management cluster trusts.
 
-## Parameters
 
-### Common Parameters
+## Параметры
+
+### Общие параметры
 
 | Name           | Description                                                                                                                              | Type     | Value        |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------ |
@@ -180,11 +180,11 @@ A storage shared between tenants cannot be scoped: `Datastore.Allocate` on it is
 | `addons.ingressNginx.hosts`                   | Domains routed to this tenant cluster when `exposeMethod` is `Proxied`.                                                                                                        | `[]string` | `[]`      |
 | `addons.ingressNginx.valuesOverride`          | Custom Helm values overrides.                                                                                                                                                  | `object`   | `{}`      |
 | `addons.gpuOperator`                          | NVIDIA GPU Operator.                                                                                                                                                           | `object`   | `{}`      |
-| `addons.gpuOperator.enabled`                  | Enable GPU Operator.                                                                                                                                                           | `bool`     | `false`   |
-| `addons.gpuOperator.valuesOverride`           | Custom Helm values overrides.                                                                                                                                                  | `object`   | `{}`      |
+| `addons.gpuOperator.enabled`                  | Включить GPU Operator.                                                                                                                                                         | `bool`     | `false`   |
+| `addons.gpuOperator.valuesOverride`           | Пользовательские переопределения значений Helm.                                                                                                                                    | `object`   | `{}`      |
 | `addons.hami`                                 | HAMi GPU virtualization middleware.                                                                                                                                            | `object`   | `{}`      |
-| `addons.hami.enabled`                         | Enable HAMi (requires GPU Operator).                                                                                                                                           | `bool`     | `false`   |
-| `addons.hami.valuesOverride`                  | Custom Helm values overrides.                                                                                                                                                  | `object`   | `{}`      |
+| `addons.hami.enabled`                         | Включить HAMi (требует GPU Operator).                                                                                                                                          | `bool`     | `false`   |
+| `addons.hami.valuesOverride`                  | Пользовательские переопределения значений Helm.                                                                                                                                    | `object`   | `{}`      |
 | `addons.monitoringAgents`                     | Monitoring agents.                                                                                                                                                             | `object`   | `{}`      |
 | `addons.monitoringAgents.enabled`             | Enable monitoring agents.                                                                                                                                                      | `bool`     | `false`   |
 | `addons.monitoringAgents.valuesOverride`      | Custom Helm values overrides.                                                                                                                                                  | `object`   | `{}`      |
@@ -200,7 +200,7 @@ A storage shared between tenants cannot be scoped: `Datastore.Allocate` on it is
 | `addons.ouroboros.valuesOverride`             | Custom Helm values overrides. Operator-key wins over cozystack defaults.                                                                                                       | `object`   | `{}`      |
 
 
-### Kubernetes Control Plane Configuration
+### Конфигурация Kubernetes Control Plane
 
 | Name                                                | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Type       | Value       |
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ----------- |
@@ -272,8 +272,8 @@ resources:
   memory: 4Gi
 ```
 
-`resourcesPreset` sets named CPU and memory configurations for each replica.
-This setting is ignored if the corresponding `resources` value is set.
+`resourcesPreset` задает именованную конфигурацию CPU и memory для каждой реплики.
+Эта настройка игнорируется, если задано соответствующее значение `resources`.
 
 | Preset name | CPU    | memory  |
 |-------------|--------|---------|
@@ -285,11 +285,11 @@ This setting is ignored if the corresponding `resources` value is set.
 | `xlarge`    | `4`    | `4Gi`   |
 | `2xlarge`   | `8`    | `8Gi`   |
 
-### instanceType Resources
+### Ресурсы типа инстанса
 
-The following instanceType resources are provided by Cozystack:
+В Cozystack доступны следующие ресурсы для типов инстансов:
 
-| Name             | vCPUs | Memory |
+| Имя              | vCPUs | Память |
 |------------------|-------|--------|
 | `cx1.2xlarge`    | 8     | 16Gi   |
 | `cx1.2xlarge1gi` | 8     | 16Gi   |
@@ -361,110 +361,101 @@ The following instanceType resources are provided by Cozystack:
 | `u1.small`       | 1     | 2Gi    |
 | `u1.xlarge`      | 4     | 16Gi   |
 
-### U Series: Universal
+### Серия U: Universal
 
-The U Series is quite neutral and provides resources for
-general purpose applications.
+Серия U имеет сбалансированный профиль и предоставляет ресурсы для приложений общего назначения.
 
-*U* is the abbreviation for "Universal", hinting at the universal
-attitude towards workloads.
+*U* — сокращение от "Universal", то есть серия рассчитана на универсальные рабочие нагрузки.
 
-VMs of instance types will share physical CPU cores on a
-time-slice basis with other VMs.
+VM этих типов инстансов делят физические CPU-ядра с другими VM по принципу разделения процессорного времени.
 
-#### U Series Characteristics
+#### Характеристики серии U
 
-Specific characteristics of this series are:
-- *Burstable CPU performance* - The workload has a baseline compute
-  performance but is permitted to burst beyond this baseline, if
-  excess compute resources are available.
-- *vCPU-To-Memory Ratio (1:4)* - A vCPU-to-Memory ratio of 1:4, for less
-  noise per node.
+Особенности этой серии:
+- *Burstable CPU performance* - рабочая нагрузка имеет
+   базовый уровень вычислительной производительности,
+   но может кратковременно превышать его
+   при наличии свободных вычислительных ресурсов.
+- *vCPU-To-Memory Ratio (1:4)* - соотношение vCPU к memory 1:4, чтобы снизить уровень шума на каждой ноде.
 
-### O Series: Overcommitted
+### Серия O: Overcommitted
 
-The O Series is based on the U Series, with the only difference
-being that memory is overcommitted.
+Серия O основана на серии U; единственное отличие —
+избыточное выделение памяти.
 
-*O* is the abbreviation for "Overcommitted".
+*O* — сокращение от "Overcommitted".
 
-#### O Series Characteristics
+#### Характеристики Серии O
 
-Specific characteristics of this series are:
-- *Burstable CPU performance* - The workload has a baseline compute
-  performance but is permitted to burst beyond this baseline, if
-  excess compute resources are available.
-- *Overcommitted Memory* - Memory is over-committed in order to achieve
-  a higher workload density.
-- *vCPU-To-Memory Ratio (1:4)* - A vCPU-to-Memory ratio of 1:4, for less
-  noise per node.
+Особенности этой серии:
+- *Burstable CPU performance* - рабочая нагрузка имеет базовый уровень
+  вычислительной производительности, но может кратковременно превышать
+  его при наличии свободных ресурсов хоста.
+- *Overcommitted Memory* - память используется с избытком, чтобы получить
+  более высокую плотность размещения рабочей нагрузки.
+- *vCPU-To-Memory Ratio (1:4)* - соотношение vCPU к memory 1:4, чтобы снизить
+  уровень шума каждой ноды.
 
-### CX Series: Compute Exclusive
+### Серия CX: Compute Exclusive
 
-The CX Series provides exclusive compute resources for compute
-intensive applications.
+Серия CX предоставляет выделенные вычислительные ресурсы для приложений
+ с высокой нагрузкой на CPU.
 
-*CX* is the abbreviation of "Compute Exclusive".
+*CX* — сокращение от "Compute Exclusive".
 
-The exclusive resources are given to the compute threads of the
-VM. In order to ensure this, some additional cores (depending
-on the number of disks and NICs) will be requested to offload
-the IO threading from cores dedicated to the workload.
-In addition, in this series, the NUMA topology of the used
-cores is provided to the VM.
+Выделенные ресурсы предоставляются вычислительным потокам виртуальной машины.
+Чтобы это обеспечить, запрашиваются дополнительные ядра (в зависимости
+от количества дисков и NIC), которые разгружают IO потоки с ядрами,
+выделенных под рабочие нагрузки.
+Кроме того, в этой серии топологии NUMA используемых
+ядер передается в VM.
 
-#### CX Series Characteristics
+#### Характеристики серии CX
 
-Specific characteristics of this series are:
-- *Hugepages* - Hugepages are used in order to improve memory
-  performance.
-- *Dedicated CPU* - Physical cores are exclusively assigned to every
-  vCPU in order to provide fixed and high compute guarantees to the
-  workload.
-- *Isolated emulator threads* - Hypervisor emulator threads are isolated
-  from the vCPUs in order to reduce emaulation related impact on the
-  workload.
-- *vNUMA* - Physical NUMA topology is reflected in the guest in order to
-  optimize guest sided cache utilization.
-- *vCPU-To-Memory Ratio (1:2)* - A vCPU-to-Memory ratio of 1:2.
+Особенности этой серии:
+- *Hugepages* - hugepages используются для повышения производительности памяти.
+- *Dedicated CPU* - физические ядра эксклюзивно назначаются каждому
+  vCPU, чтобы дать рабочей нагрузки фиксированные и высокие гарантии вычислительной мощности.
+- *Isolated emulator threads* - потоки эмулятора гипервизора изолируются от vCPU,
+  чтобы снизить влияние эмуляции на рабочую нагрузку.
+- *vNUMA* - физическая топология NUMA отражается внутри гостевой VM, чтобы
+  оптимизировать использование кеша на стороне гостевой VM.
+- *vCPU-To-Memory Ratio (1:2)* - соотношение vCPU к memory 1:2.
 
-### M Series: Memory
+### Серия M: Memory
 
-The M Series provides resources for memory intensive
-applications.
+Серия M предоставляет ресурсы для приложений с высокой нагрузкой на память.
 
-*M* is the abbreviation of "Memory".
+*M* — сокращение от "Memory".
 
-#### M Series Characteristics
+#### Характеристики серии M
 
-Specific characteristics of this series are:
-- *Hugepages* - Hugepages are used in order to improve memory
-  performance.
-- *Burstable CPU performance* - The workload has a baseline compute
-  performance but is permitted to burst beyond this baseline, if
-  excess compute resources are available.
-- *vCPU-To-Memory Ratio (1:8)* - A vCPU-to-Memory ratio of 1:8, for much
-  less noise per node.
+Особенности этой серии:
+- *Hugepages* - hugepages используются для повышения производительности
+  памяти.
+- *Burstable CPU performance* - рабочая нагрузка имеет базовый уровень
+  вычислительной производительности, но может кратковременно превышать
+  его при наличии свободных ресурсов хоста.
+- *vCPU-To-Memory Ratio (1:8)* - соотношение vCPU к memory 1:8, чтобы заметно
+  снизить уровень шума каждой ноды.
 
-### RT Series: RealTime
+### Серия RT: RealTime
 
-The RT Series provides resources for realtime applications, like Oslat.
+Серия RT предоставляет ресурсы для приложений реального времени, например Oslat.
 
-*RT* is the abbreviation for "realtime".
+*RT* — сокращение от "realtime".
 
-This series of instance types requires nodes capable of running
-realtime applications.
+Эта серия типов инстансов требует нод,
+способных запускать приложения реального времени.
 
-#### RT Series Characteristics
+#### Характеристики серии RT
 
-Specific characteristics of this series are:
-- *Hugepages* - Hugepages are used in order to improve memory
-  performance.
-- *Dedicated CPU* - Physical cores are exclusively assigned to every
-  vCPU in order to provide fixed and high compute guarantees to the
-  workload.
-- *Isolated emulator threads* - Hypervisor emulator threads are isolated
-  from the vCPUs in order to reduce emaulation related impact on the
-  workload.
-- *vCPU-To-Memory Ratio (1:4)* - A vCPU-to-Memory ratio of 1:4 starting from
-  the medium size.
+Особенности этой серии:
+- *Hugepages* - hugepages используются для повышения производительности
+  памяти.
+- *Dedicated CPU* - физические ядра эксклюзивно назначаются каждому
+  vCPU, чтобы дать рабочей нагрузки фиксированные и высокие гарантии вычислительной мощности.
+- *Isolated emulator threads* - потоки эмулятора гипервизора изолируются от vCPU,
+  чтобы снизить влияние эмуляции на рабочую нагрузку.
+- *vCPU-To-Memory Ratio (1:4)* - соотношение vCPU к memory 1:4 начиная
+  с размера medium.
