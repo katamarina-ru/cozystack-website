@@ -293,10 +293,10 @@ params:
         url: https://cozystack.ru/support/
         icon: fas fa-comments
         desc: Get enterprise-grade support.
-      - name: Brand guide
-        url: /brand/
-        icon: fas fa-palette
-        desc: Logo files, colours and typeface.
+      #- name: Brand guide
+      #  url: /brand/
+      #  icon: fas fa-palette
+      #  desc: Logo files, colours and typeface.
     # Developer relevant links. These will show up on right side of footer and in the community page if you have one.
     developer:
       - name: Проект Cozystack на GitHub
