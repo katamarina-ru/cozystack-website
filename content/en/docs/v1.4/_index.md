@@ -5,7 +5,7 @@ description: "Свободная платформа и фреймворк для
 taxonomyCloud: []
 cascade:
   type: docs
-weight: 40
+weight: 50
 ---
 
 Cozystack это свободная PaaS-платформа для построения облачных инфраструктур.

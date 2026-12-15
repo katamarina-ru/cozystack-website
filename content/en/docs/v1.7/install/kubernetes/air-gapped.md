@@ -74,15 +74,15 @@ machine:
           - http://10.0.0.1:8088
     config:
       "10.0.0.1:8082":
-        tls:
-          insecureSkipVerify: true
         auth:
           username: myuser
           password: mypass
 ```
 
-Значения `config.[0].auth.*` приведены как пример; используйте реальные учетные данные.
-Убедитесь, что ваши локальные registry proxies mirror'ят все необходимые образы для компонентов Talos и Kubernetes.
+Of course, the values for `config.[0].auth.*` are given as examples, and you need to use real credentials.
+
+These mirrors are plain HTTP, so `config` has no `tls` block for them. Talos takes TLS settings only for an HTTPS endpoint: for a plain HTTP one it refuses them and fails to pull its own images, such as kubelet, through that mirror. For a mirror served over HTTPS with a certificate the nodes do not trust, set `tls.ca` or `tls.insecureSkipVerify` under its `host:port` in `config`.
+Make sure your local registry proxies mirror all required images for Talos and Kubernetes components.
 
 ## 3. Добавление CA-сертификата
 
@@ -152,223 +152,67 @@ talosctl bootstrap -n <ip> -e <ip>
 
 Tenant-кластеры Kubernetes в Cozystack используют [Kamaji](https://kamaji.clastix.io/) для control plane.
 Компоненты control plane работают как pods на узлах management-кластера,
-поэтому они автоматически используют registry mirrors, настроенные для Talos на [шаге 2](#2-configure-container-registry-mirrors).
+поэтому они автоматически используют registry mirrors, настроенные на [шаге 2](#2-configure-container-registry-mirrors).
 
-Однако tenant **worker nodes** работают как отдельные виртуальные машины со своим экземпляром containerd.
-Для этих worker-узлов нужна отдельная конфигурация registry mirror.
 
-Чтобы выполнить эту настройку, сначала нужно развернуть кластер Cozystack версии v0.32.0 или новее
-(или обновить существующий кластер до этой версии).
-Проверьте текущую версию кластера командой:
+Tenant **worker nodes** run as separate virtual machines with their own Talos instance.
+They are configured per worker pool, on the `KubernetesNodes` resource.
+Nothing is inherited from the parent `Kubernetes` resource or from the management nodes, so set the fields below on every pool.
+Of the `talos.*` fields on the `Kubernetes` resource, only `talos.version` is used, so mirror settings placed there have no effect.
 
-```bash
-kubectl get deploy -n cozy-system cozystack -oyaml | grep installer
-```
-
-### Вариант A: настройка через platform package
-
-Platform package может автоматически сгенерировать secret `patch-containerd`
-из раздела `registries` в platform values.
-
-Добавьте раздел `registries` в **cozystack-platform.yaml**:
+A worker needs three things reachable without public egress: its **OS disk image**, the **Talos installer**, and the **container images** it pulls.
 
 ```yaml
-apiVersion: cozystack.io/v1alpha1
-kind: Package
+apiVersion: apps.cozystack.io/v1alpha1
+kind: KubernetesNodes
 metadata:
-  name: cozystack.cozystack-platform
+  name: my-cluster-md0
 spec:
-  variant: isp-full
-  components:
-    platform:
-      values:
-        # ... существующие publishing, networking и т. д. ...
-        registries:
-          mirrors:
-            docker.io:
-              endpoints:
-                - http://10.0.0.1:8082
-            ghcr.io:
-              endpoints:
-                - http://10.0.0.1:8083
-            gcr.io:
-              endpoints:
-                - http://10.0.0.1:8084
-            registry.k8s.io:
-              endpoints:
-                - http://10.0.0.1:8085
-            quay.io:
-              endpoints:
-                - http://10.0.0.1:8086
-            cr.fluentbit.io:
-              endpoints:
-                - http://10.0.0.1:8087
-            docker-registry3.mariadb.com:
-              endpoints:
-                - http://10.0.0.1:8088
-          config:
-            "10.0.0.1:8082":
-              tls:
-                insecureSkipVerify: true
-              auth:
-                username: myuser
-                password: mypass
+  cluster: my-cluster
+  talos:
+    # OS disk image, imported by CDI over HTTP
+    imageFactoryURL: https://factory.example.com
+    # only needed when the factory uses a certificate from an internal CA
+    imageFactoryCA: |
+      -----BEGIN CERTIFICATE-----
+      ...
+      -----END CERTIFICATE-----
+    # installer image, resolved as <installerRepository>/<schematicID>:<version>
+    installerRepository: registry.example.com/installer
+    # rendered into the worker's machine.registries.mirrors
+    registryMirrors:
+      docker.io:
+        endpoints:
+          - http://10.0.0.1:8082
+        skipFallback: true
+      ghcr.io:
+        endpoints:
+          - http://10.0.0.1:8083
+        skipFallback: true
+      registry.k8s.io:
+        endpoints:
+          - http://10.0.0.1:8085
+        skipFallback: true
 ```
 
-Затем примените его:
+- `talos.imageFactoryURL` (default `https://factory.talos.dev`) points at a self-hosted Image Factory, a caching mirror, or an internal HTTP file server.
+  Set `talos.imageFactoryCA` to the PEM certificate of your internal CA if the factory is served over HTTPS with such a certificate, otherwise the import fails with `x509: certificate signed by unknown authority`.
+- `talos.installerRepository` (default `factory.talos.dev/installer`) must point at a registry that mirrors the Talos installer images.
+- `talos.registryMirrors` takes the same `mirrors` map as [step 2](#2-configure-container-registry-mirrors).
+  Use bare hosts as endpoints, as in step 2: Talos appends `/v2` to the endpoint path, so an endpoint like `https://registry.example.com/v2/docker.io` only works with `overridePath: true` added to that host.
+  By default Talos falls back to the upstream registry when the mirror fails, so set `skipFallback: true` on every host to keep the workers off the public registries.
+  There is no field for `machine.registries.config`, so a mirror on this list cannot require credentials or a custom TLS configuration.
 
-```bash
-kubectl apply -f cozystack-platform.yaml
-```
+`machine.registries.mirrors` is the containerd configuration of the whole worker node.
+It covers the images Talos itself pulls, such as `kubelet`, and the images of pods running in the tenant cluster alike.
+Changing `talos.registryMirrors` on an existing pool rolls all of its workers.
 
-Это создаст secret `patch-containerd` в namespace `cozy-system`,
-который автоматически копируется в каждый tenant-кластер Kubernetes.
-
-<details class="alert alert-info p-3 mb-4">
-<summary><strong>Альтернативно: применить patch к существующему platform package</strong></summary>
-
-Если platform package уже развернут, можно добавить registry mirrors с помощью patch:
-
-```bash
-kubectl patch packages.cozystack.io cozystack.cozystack-platform --type=merge -p '{
-  "spec": {
-    "components": {
-      "platform": {
-        "values": {
-          "registries": {
-            "mirrors": {
-              "docker.io": {
-                "endpoints": ["http://10.0.0.1:8082"]
-              },
-              "ghcr.io": {
-                "endpoints": ["http://10.0.0.1:8083"]
-              },
-              "gcr.io": {
-                "endpoints": ["http://10.0.0.1:8084"]
-              },
-              "registry.k8s.io": {
-                "endpoints": ["http://10.0.0.1:8085"]
-              },
-              "quay.io": {
-                "endpoints": ["http://10.0.0.1:8086"]
-              },
-              "cr.fluentbit.io": {
-                "endpoints": ["http://10.0.0.1:8087"]
-              },
-              "docker-registry3.mariadb.com": {
-                "endpoints": ["http://10.0.0.1:8088"]
-              }
-            },
-            "config": {
-              "10.0.0.1:8082": {
-                "tls": {
-                  "insecureSkipVerify": true
-                },
-                "auth": {
-                  "username": "myuser",
-                  "password": "mypass"
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-}'
-```
-
-</details>
-
-### Вариант B: создание secret вручную
-
-Также можно напрямую создать [Kubernetes Secret](https://kubernetes.io/docs/concepts/configuration/secret/) с именем `patch-containerd`:
-
-```yaml
-apiVersion: v1
-kind: Secret
-metadata:
-  name: patch-containerd
-  namespace: cozy-system
-type: Opaque
-stringData:
-  docker.io.toml: |
-    server = "https://registry-1.docker.io"
-    [host."http://10.0.0.1:8082"]
-      capabilities = ["pull", "resolve"]
-      skip_verify = true
-  ghcr.io.toml: |
-    server = "https://ghcr.io"
-    [host."http://10.0.0.1:8083"]
-      capabilities = ["pull", "resolve"]
-      skip_verify = true
-  gcr.io.toml: |
-    server = "https://gcr.io"
-    [host."http://10.0.0.1:8084"]
-      capabilities = ["pull", "resolve"]
-      skip_verify = true
-  registry.k8s.io.toml: |
-    server = "https://registry.k8s.io"
-    [host."http://10.0.0.1:8085"]
-      capabilities = ["pull", "resolve"]
-      skip_verify = true
-  quay.io.toml: |
-    server = "https://quay.io"
-    [host."http://10.0.0.1:8086"]
-      capabilities = ["pull", "resolve"]
-      skip_verify = true
-  cr.fluentbit.io.toml: |
-    server = "https://cr.fluentbit.io"
-    [host."http://10.0.0.1:8087"]
-      capabilities = ["pull", "resolve"]
-      skip_verify = true
-  docker-registry3.mariadb.com.toml: |
-    server = "https://docker-registry3.mariadb.com"
-    [host."http://10.0.0.1:8088"]
-      capabilities = ["pull", "resolve"]
-      skip_verify = true
-```
-
-Если registry mirrors требуют аутентификации, добавьте пользовательский header `Authorization`
-с учетными данными в Base64:
-
-```toml
-server = "https://registry-1.docker.io"
-[host."http://10.0.0.1:8082"]
-  capabilities = ["pull", "resolve"]
-  skip_verify = true
-  [host."http://10.0.0.1:8082".header]
-    Authorization = "Basic bXl1c2VyOm15cGFzcw=="
-```
-
-Чтобы сгенерировать значение в Base64, выполните:
-
-```bash
-echo -n 'myuser:mypass' | base64
-```
-
-Для динамической или token-based аутентификации (например, Docker Hub) используйте
-[Kubernetes image pull secrets](https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/)
-вместо учетных данных в открытом виде.
-
-### Как это работает
-
-Secret `patch-containerd` из namespace `cozy-system` автоматически копируется
-в namespace каждого tenant-кластера Kubernetes во время развертывания.
-Данные secret монтируются в worker node VM как конфигурационные файлы registry для containerd
-в `/etc/containerd/certs.d/<registry>/hosts.toml`.
-
-### Конфигурация для отдельного кластера
-
-Можно настроить registry mirrors для конкретного tenant-кластера Kubernetes
-вместо использования глобального secret `patch-containerd`:
-
-- Tenant-кластер должен быть развернут с Kubernetes package версии 0.23.1 или новее, которая доступна начиная с Cozystack 0.32.1.
-- Перед развертыванием tenant-кластера создайте Kubernetes Secret с именем `kubernetes-<cluster-name>-patch-containerd` в namespace tenant-кластера, используя тот же формат, что и в примерах выше.
+A pool that sets `osImage.builtin` clones its OS disk from the worker image catalog and ignores `talos.imageFactoryURL` and `talos.imageFactoryCA`.
+The catalog imports its images on its own, from `kubernetesWorkerImage.imageFactoryURL` in the
+[platform package]({{% ref "/docs/v1.7/operations/configuration/platform-package" %}}), so point that value at your factory as well.
 
 {{% alert color="warning" %}}
-**Важно:** если существуют и глобальный secret `patch-containerd`, и secret для отдельного кластера, глобальный secret имеет приоритет, а per-cluster secret игнорируется. Чтобы использовать конфигурацию для отдельного кластера, убедитесь, что глобального secret `patch-containerd` в namespace `cozy-system` нет.
+Earlier releases configured tenant worker mirrors with the platform-wide `registries` value, which rendered the `cozy-system/patch-containerd` Secret.
+Talos-based workers never read that Secret, so it has had no effect since v1.6, and both were removed in v1.7.1.
+If you are upgrading from v1.5 and relied on `patch-containerd`, your tenant workers no longer use those mirrors: set `talos.registryMirrors` on each `KubernetesNodes` pool instead.
 {{% /alert %}}
-
-Подробнее о значениях конфигурации registry см. в [руководстве по настройке CRI Plugin](
-https://github.com/containerd/containerd/blob/main/docs/cri/config.md#registry-configuration)

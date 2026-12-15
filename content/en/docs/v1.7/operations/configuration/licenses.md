@@ -1,13 +1,13 @@
 ---
 title: "Лицензии"
 linkTitle: "Лицензии"
-description: "Лицензии open-source компонентов, поставляемых с Cozystack."
+description: "Лицензии сторонних компонентов, которые Cozystack поставляет или развёртывает."
 weight: 35
 ---
 
-На этой странице перечислены open-source компоненты, поставляемые с Cozystack, сгруппированные по роли в платформе.
-Charts, CRDs, controllers и application APIs, поддерживаемые Cozystack, лицензированы под **Apache-2.0** и не перечисляются ниже по отдельности.
-Для каждого upstream-компонента карточка содержит ссылку на upstream-файл лицензии.
+На этой странице перечислены сторонние компоненты, которые поставляет Cozystack, а также среды выполнения, которые управляемые сервисы загружают из исходных проектов при создании. Компоненты сгруппированы по их роли в платформе.
+Чарты, CRD, контроллеры и API приложений, которые поддерживает команда Cozystack, распространяются по лицензии **Apache-2.0** и не перечислены ниже по отдельности.
+В карточке каждого стороннего компонента есть ссылка на файл лицензии в репозитории исходного проекта.
 
 {{% alert color="info" %}}
 Этот справочник вручную сверяется с текущим набором компонентов `next`.
@@ -104,6 +104,7 @@ Container images могут включать дополнительные пак
 ## Managed database runtimes
 
 {{< oss-cards >}}
+<<<<<<< HEAD
 {{< oss-card name="PostgreSQL" logo="postgresql" license="PostgreSQL License" source="https://www.postgresql.org/about/licence/" description="Управляется через CloudNativePG operator (Apache-2.0)." >}}
 {{< oss-card name="MariaDB Server" logo="mariadb" license="GPL-2.0" source="https://github.com/MariaDB/server/blob/main/COPYING" description="Управляется через mariadb-operator (MIT)." >}}
 {{< oss-card name="MongoDB (Percona Server)" logo="mongodb" license="SSPL-1.0" source="https://github.com/percona/percona-server-mongodb/blob/master/LICENSE-Community.txt" description="Управляется через Percona Operator for MongoDB (Apache-2.0)." >}}
@@ -112,6 +113,16 @@ Container images могут включать дополнительные пак
 {{< oss-card name="Qdrant" logo="qdrant" license="Apache-2.0" source="https://github.com/qdrant/qdrant/blob/master/LICENSE" description="Vector database, разворачивается через upstream Qdrant Helm chart." >}}
 {{< oss-card name="FoundationDB" logo="foundationdb" license="Apache-2.0" source="https://github.com/apple/foundationdb/blob/main/LICENSE" description="Управляется через FoundationDB Kubernetes Operator (Apache-2.0)." >}}
 {{< oss-card name="Redis" logo="redis" license="RSALv2 or SSPLv1 (7.x) / AGPLv3 (8.x)" source="https://redis.io/legal/licenses/" description="Управляется через Spotahome Redis Operator (Apache-2.0). Cozystack поддерживает Redis 7.4 и Redis 8." >}}
+=======
+{{< oss-card name="PostgreSQL" logo="postgresql" license="PostgreSQL License" source="https://www.postgresql.org/about/licence/" description="Managed via CloudNativePG operator (Apache-2.0)." >}}
+{{< oss-card name="MariaDB Server" logo="mariadb" license="GPL-2.0" source="https://github.com/MariaDB/server/blob/main/COPYING" description="Managed via mariadb-operator (MIT)." >}}
+{{< oss-card name="MongoDB (Percona Server)" logo="mongodb" license="SSPL-1.0" source="https://github.com/percona/percona-server-mongodb/blob/master/LICENSE-Community.txt" description="Managed via Percona Operator for MongoDB (Apache-2.0). Cozystack does not redistribute the server: your cluster pulls the unmodified upstream image when you create a MongoDB instance. If you offer MongoDB to third parties as a service, SSPL section 13 may require you to release the source code of the software you use to offer it. You are responsible for your own compliance with the SSPL." >}}
+{{< oss-card name="ClickHouse" logo="clickhouse" license="Apache-2.0" source="https://github.com/ClickHouse/ClickHouse/blob/master/LICENSE" description="Server and Keeper, managed via Altinity ClickHouse Operator (Apache-2.0)." >}}
+{{< oss-card name="OpenSearch" logo="opensearch" license="Apache-2.0" source="https://github.com/opensearch-project/OpenSearch/blob/main/LICENSE.txt" description="Managed via opensearch-k8s-operator (Apache-2.0)." >}}
+{{< oss-card name="Qdrant" logo="qdrant" license="Apache-2.0" source="https://github.com/qdrant/qdrant/blob/master/LICENSE" description="Vector database, deployed via the upstream Qdrant Helm chart." >}}
+{{< oss-card name="FoundationDB" logo="foundationdb" license="Apache-2.0" source="https://github.com/apple/foundationdb/blob/main/LICENSE" description="Managed via FoundationDB Kubernetes Operator (Apache-2.0)." >}}
+{{< oss-card name="Redis" logo="redis" license="RSALv2 or SSPLv1 (7.x) / AGPLv3 (8.x)" source="https://redis.io/legal/licenses/" description="Managed via Spotahome Redis Operator (Apache-2.0). Cozystack supports Redis 7.4 and Redis 8." >}}
+>>>>>>> pr66
 {{< /oss-cards >}}
 
 ## Managed messaging и caching runtimes

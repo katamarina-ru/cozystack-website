@@ -166,6 +166,12 @@ gateway:
 | --- | --- | --- |
 | `scheduling.globalAppTopologySpreadConstraints` | `""` | Global pod topology spread constraints applied to all managed applications. |
 
+#### Ingress
+
+| Value | Default | Description |
+| --- | --- | --- |
+| `ingress.rootEnabled` | `true` | Whether the root tenant runs its own ingress-nginx, that is, whether `Tenant/root` has `spec.ingress: true`. When `true`, applications in `tenant-root`, and every tenant that inherits its ingress from the root, are told their ingress lives in `tenant-root`: they render `Ingress` objects with the `tenant-root` class, and SeaweedFS in `tenant-root` waits for `ingress-nginx-system` before it starts. When `false`, they are told there is no ingress: SeaweedFS starts without waiting, its S3 `Ingress`, Grafana's `Ingress` and the proxied ingress-nginx addon `Ingress` of a tenant Kubernetes cluster are not created, and the remaining `Ingress` objects are created without a class. Nothing sets `spec.ingress` on the root Tenant from this value: set it to match the root Tenant. With `true` while the root tenant has ingress disabled, SeaweedFS in `tenant-root` waits for an ingress-nginx that never comes up. This value does not change `publishing.ingressName`: the platform services listed in `publishing.exposedServices` keep publishing through the ingress class (or, with `gateway.enabled`, the Gateway namespace) that it names, `tenant-root` by default, so when the root tenant has ingress disabled, set `publishing.ingressName` to the tenant whose ingress publishes them. The default `true` keeps the earlier behaviour. |
+
 #### Monitoring
 
 | Value | Default | Description |
@@ -198,32 +204,6 @@ backupStrategyController:
 | Value | Default | Description |
 | --- | --- | --- |
 | `branding` | `{}` | UI branding configuration object. See the [White Labeling]({{% ref "/docs/next/operations/configuration/white-labeling" %}}) guide for available fields and usage. Individual fields (e.g., `titleText`, `logoSvg`) have their own defaults when not specified. |
-
-#### Registries
-
-Container registry mirrors configuration. Allows routing image pulls through local mirrors.
-
-| Value | Default | Description |
-| --- | --- | --- |
-| `registries.mirrors` | `{}` | Map of registry hostnames to mirror endpoints. Each entry maps a registry (e.g., `docker.io`) to a list of mirror endpoints. |
-| `registries.config` | `{}` | Per-endpoint configuration, such as TLS settings. |
-
-Example:
-
-```yaml
-registries:
-  mirrors:
-    docker.io:
-      endpoints:
-        - http://10.0.0.1:8082
-    ghcr.io:
-      endpoints:
-        - http://10.0.0.1:8083
-  config:
-    "10.0.0.1:8082":
-      tls:
-        insecureSkipVerify: true
-```
 
 #### Resources
 
@@ -282,6 +262,25 @@ kubernetesWorkerImage:
       version: "<talos version>"
 ```
 
+#### Kubernetes etcd
+
+Each tenant Kubernetes cluster runs its own etcd for its control plane, with three members or one. These values choose the StorageClass of its volumes. See [etcd of a tenant Kubernetes cluster][kubernetes-etcd].
+
+| Value | Default | Description |
+| --- | --- | --- |
+| `kubernetesEtcd.storageClassLocal` | `""` | StorageClass for an etcd with three members. The members replicate the data between themselves, so a node-local class avoids replicating it a second time. Empty uses the default StorageClass of the tenant namespace. |
+| `kubernetesEtcd.storageClassReplicated` | `""` | StorageClass for an etcd with one member. A single member has only its volume, so a replicated class lets the data outlive its node. Empty uses the default StorageClass of the tenant namespace. |
+
+An etcd reads these values once, when it is created: changing them affects only etcds created afterwards. They also decide whether a cluster may go from three members to one. That change is refused when the etcd is on the `storageClassLocal` class, or when `storageClassReplicated` is set and the etcd is on another class.
+
+Example under `spec.components.platform.values`, for the `local` and `replicated` StorageClasses that the [installation tutorial][tutorial-storage] creates:
+
+```yaml
+kubernetesEtcd:
+  storageClassLocal: local
+  storageClassReplicated: replicated
+```
+
 #### Application defaults
 
 | Value | Default | Description |
@@ -303,6 +302,8 @@ These fields are managed automatically by the Cozystack operator and should not 
 | `migrations.targetVersion` | — | Target migration version number. |
 
 [application-defaults]: {{% ref "/docs/next/operations/configuration/application-defaults" %}}
+[kubernetes-etcd]: {{% ref "/docs/next/kubernetes/etcd" %}}
+[tutorial-storage]: {{% ref "/docs/next/getting-started/install-cozystack#3-configure-storage" %}}
 [enable-disable]: {{% ref "/docs/next/operations/configuration/components#enabling-and-disabling-components" %}}
 [overwrite-parameters]: {{% ref "/docs/next/operations/configuration/components#overwriting-component-parameters" %}}
 [Resource Management]: {{% ref "/docs/next/guides/resource-management#cpu-allocation-ratio" %}}
