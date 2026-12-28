@@ -59,7 +59,7 @@ source: https://github.com/cozystack/cozystack/blob/release-1.8/packages/extra/m
 | ---------------------------------- | ---------------------------------------- | ---------- | ------------ |
 | `logsStorages`                     | Конфигурация экземпляров logs storage.   | `[]object` | `[...]`      |
 | `logsStorages[i].name`             | Имя экземпляра storage.                  | `string`   | `""`         |
-| `logsStorages[i].retentionPeriod`  | Retention period для logs.               | `string`   | `1`          |
+| `logsStorages[i].retentionPeriod`  | Retention period для logs. A number without a unit counts months, so the default keeps one month; give h, d, w or y for other periods (for example "7d"). The minimum is one day ("24h" or "1d"): vlstorage does not start with a shorter period.                | `string`   | `1`          |
 | `logsStorages[i].storage`          | Размер persistent volume.                | `string`   | `10Gi`       |
 | `logsStorages[i].storageClassName` | StorageClass, используемый для хранения данных. | `string`   | `replicated` |
 

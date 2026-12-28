@@ -86,6 +86,8 @@ spec:
 
 Each scheduled run creates a `BackupJob` (and, on success, a `Backup`) named after the `Plan` with a timestamp suffix.
 
+By default a `Plan` starts a run on every tick, even while an earlier run is still going. Set `spec.concurrencyPolicy: Forbid` to have it hold a due run while a `BackupJob` it created earlier has not finished, as a Kubernetes `CronJob` with the same policy does; this is recommended for `Postgres`, where a second backup queues behind the running one. A held run starts late if none is left unfinished within five minutes of the scheduled time, and is skipped otherwise. While a run is held, or was skipped behind a `BackupJob` that has not finished yet, the `Plan`'s `Ready` condition is `False` and its `RunHeld` condition names that `BackupJob`. A `BackupJob` created 24 hours ago or earlier no longer holds the schedule. Under either policy, a run that could not be started is reported as a Warning `RunSkipped` event on the `Plan`, one event, for as long as the cluster keeps it, for the runs skipped behind the same `BackupJob`; while a run cannot be created, `Ready` is `False` with reason `RunNotCreated`.
+
 ```bash
 kubectl apply -f plan.yaml
 kubectl -n tenant-user get plans
@@ -142,7 +144,7 @@ kubectl -n tenant-user describe restorejob my-postgres-restore-inplace
 ### Per-driver caveats
 
 - **Postgres (CNPG)** — the driver deletes the live `cnpg.io/Cluster` and its PVCs, then re-bootstraps from the Barman archive. Connections drop for the duration. `spec.options.recoveryTime` (RFC3339) is supported for point-in-time recovery; omit it to restore to the latest WAL.
-- **MariaDB** — the operator replays the logical dump into the live `MariaDB` via `mariadb-import`. Pre-existing tables will collide; pre-truncate the relevant schemas if your dump does not include `DROP TABLE`.
+- **MariaDB** — the operator replays the logical dump into the live `MariaDB` via `mariadb-import`. Pre-existing tables will collide; pre-truncate the relevant schemas if your dump does not include `DROP TABLE`. The restore uses the dump the `Backup` was taken with. A `Backup` taken while another backup of the same application was running may not record which dump is its own. When storage cannot prove it either, the `RestoreJob` fails with a message that says why, because the operator would otherwise restore the newest dump of the application, which can belong to a different backup. If the newest dump is acceptable, create a new `RestoreJob` with `spec.options.bestEffortDump: true`. It restores that dump and emits a `BestEffortDump` warning event. While the dump cannot be checked because the storage is unreachable, the `RestoreJob` waits and fails at the restore deadline. Delete the waiting job before you create one with `bestEffortDump`, because a restore that is still running blocks a second restore into the same application.
 - **ClickHouse** — the Altinity strategy does **not** pass `clickhouse-backup --rm`. You are responsible for dropping conflicting tables on the source before submitting the `RestoreJob`; otherwise the operation fails with a duplicate-table error.
 
 ## Restore to a copy

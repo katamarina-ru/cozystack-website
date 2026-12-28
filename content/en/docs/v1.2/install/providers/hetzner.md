@@ -41,9 +41,9 @@ aliases:
     Выполните шаги из [раздела Prerequisites](https://github.com/Intreecom/robotlb/blob/master/README.md#prerequisites)
     в README RobotLB:
 
-    1.  Создайте [vSwitch](https://docs.hetzner.com/cloud/networks/connect-dedi-vswitch/).
-    2.  Используйте его, чтобы назначить IP вашим выделенным серверам в Hetzner.
-    3.  Создайте подсеть, чтобы [подключить выделенные серверы](https://docs.hetzner.com/cloud/networks/connect-dedi-vswitch/).
+    1.  Create a [vSwitch](https://docs.hetzner.com/robot/dedicated-server/network/vswitch/).
+    2.  Use it to assign IPs to your dedicated servers on Hetzner.
+    3.  Create a subnet to [connect your dedicated servers](https://docs.hetzner.com/cloud/networks/connect-dedi-vswitch/). 
 
     Обратите внимание, что RobotLB не нужно развертывать вручную.
     Вместо этого вы настроите Cozystack на установку RobotLB как optional component на шаге "Установка Cozystack" в этом руководстве.
@@ -201,7 +201,7 @@ Talos будет загружен из rescue system Hetzner с помощью �
     Если серверов больше и вы хотите разделить control plane и worker-узлы, используйте `templates/worker.yaml` для создания worker configs:
 
     ```bash
-    taml template -e 12.34.56.104 -n 12.34.56.104 -t templates/worker.yaml -i > nodes/worker1.yaml
+    talm template -e 12.34.56.104 -n 12.34.56.104 -t templates/worker.yaml -i > nodes/worker1.yaml
     ```
 
 1.  Отредактируйте конфигурационный файл каждого узла, добавив VLAN configuration.
@@ -309,7 +309,11 @@ Talos будет загружен из rescue system Hetzner с помощью �
 
 ## 3. Установка Cozystack
 
-Финальный этап развертывания кластера Cozystack в Hetzner — установка Cozystack в подготовленный кластер Kubernetes.
+The final stage of deploying a Cozystack cluster on Hetzner is to install Cozystack on a prepared Kubernetes cluster.
+
+{{% alert color="warning" %}}
+RobotLB does not run on this release: every v1.2 patch installs it from `ghcr.io/intreecom/robotlb`, which can no longer be pulled. v1.2 is not one of the supported release lines, so upgrade to a supported release and follow the Hetzner guide for that release.
+{{% /alert %}}
 
 ### 3.1. Запуск Cozystack Installer
 
@@ -391,9 +395,9 @@ Talos будет загружен из rescue system Hetzner с помощью �
 
 ### 3.2 Создание Load Balancer с RobotLB
 
-Hetzner требует использовать собственный RobotLB вместо стандартного MetalLB в Cozystack.
-RobotLB уже установлен как компонент Cozystack и работает как сервис внутри него.
-Теперь ему нужен token для создания ресурса load balancer в Hetzner.
+Hetzner requires using its own RobotLB instead of Cozystack's default MetalLB.
+RobotLB is already installed as a component of Cozystack and running as a service in it.
+Now it needs a token to create a load balancer resource in Hetzner.
 
 1.  Создайте Hetzner API token для RobotLB.
 

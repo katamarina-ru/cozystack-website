@@ -25,7 +25,7 @@ NATS — это простая, безопасная и высокопроизв
 
 | Имя | Описание | Тип | Значение |
 | --- | --- | --- | --- |
-| `replicas` | Количество реплик. | `int` | `2` |
+| `replicas` | Количество реплик. One replica runs a standalone server and two or more run a cluster. Switching a running instance between the two is not supported and needs a data migration, because a cluster deletes the streams a standalone server stored, and a standalone server does not load the replicated streams of a cluster. | `int` | `2` |
 | `resources` | Явная конфигурация CPU и памяти для каждой реплики NATS. Если не задано, применяется пресет, указанный в `resourcesPreset`. | `object` | `{}` |
 | `resources.cpu` | CPU, доступный каждой реплике. | `quantity` | `""` |
 | `resources.memory` | Память (RAM), доступная каждой реплике. | `quantity` | `""` |

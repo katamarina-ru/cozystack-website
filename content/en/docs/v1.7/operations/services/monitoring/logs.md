@@ -15,11 +15,11 @@ Log storages настраиваются через параметры monitoring
 
 | Параметр | Описание | Тип | По умолчанию |
 |-----------|-------------|------|---------|
-| `logsStorages` | Массив конфигураций log storage | `[]object` | `[]` |
-| `logsStorages[i].name` | Имя экземпляра storage | `string` | `""` |
-| `logsStorages[i].retentionPeriod` | Период хранения для логов, например "30d" | `string` | `"1"` |
-| `logsStorages[i].storage` | Размер persistent volume | `string` | `"10Gi"` |
-| `logsStorages[i].storageClassName` | StorageClass для хранения данных | `string` | `"replicated"` |
+| `logsStorages` | Array of log storage configurations | `[]object` | One storage named `generic` with the defaults below |
+| `logsStorages[i].name` | Name of the storage instance | `string` | `""` |
+| `logsStorages[i].retentionPeriod` | Retention period for logs. A number without a unit counts months, so the default keeps one month; give `h`, `d`, `w` or `y` for other periods (for example `"7d"`). The minimum is one day (`"24h"` or `"1d"`): vlstorage does not start with a shorter period | `string` | `"1"` |
+| `logsStorages[i].storage` | Persistent volume size | `string` | `"10Gi"` |
+| `logsStorages[i].storageClassName` | StorageClass for data persistence | `string` | `"replicated"` |
 
 Подробные параметры конфигурации см. в [Monitoring Hub Reference]({{% ref "/docs/v1.7/operations/services/monitoring" %}}).
 

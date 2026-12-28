@@ -17,6 +17,12 @@ source: https://github.com/cozystack/cozystack/blob/release-1.8/packages/apps/mo
 MongoDB — популярная документоориентированная NoSQL-база данных, известная своей гибкостью и масштабируемостью.
 Управляемый сервис MongoDB предоставляет самовосстанавливающийся реплицируемый кластер под управлением Percona Operator for MongoDB.
 
+## License
+
+The Cozystack chart for this service and the Percona Operator for MongoDB are licensed under Apache-2.0. The database server itself is Percona Server for MongoDB, which is licensed under the [Server Side Public License v1 (SSPL-1.0)](https://www.mongodb.com/legal/licensing/server-side-public-license). Cozystack neither includes nor redistributes the server: when you create a MongoDB instance, your cluster pulls the unmodified upstream image `percona/percona-server-mongodb` from Docker Hub, and your use of that image is governed by the SSPL.
+
+The SSPL is not an OSI-approved open source license, and it adds conditions to offering the software as a service. Under section 13 of the SSPL, if you make MongoDB available to third parties as a service, for example to the tenants or customers of a platform built on Cozystack, you may be required to release the source code of the software you use to offer that service under the SSPL. Review the license with your legal counsel before you offer MongoDB outside your organization. If these terms do not suit you, choose another database service from the catalog, such as PostgreSQL or MariaDB.
+
 ## Детали развёртывания
 
 Этот управляемый сервис контролируется Percona Operator for MongoDB, обеспечивающим эффективное управление и бесперебойную работу.
@@ -223,7 +229,7 @@ Releases with `external: false`, and sharded releases in any configuration, are 
 | `size` | Размер Persistent Volume Claim, доступный для данных приложения. | `quantity` | `10Gi` |
 | `storageClass` | StorageClass, используемый для хранения данных. | `string` | `""` |
 | `external` | Включить внешний доступ извне кластера. | `bool` | `false` |
-| `version` | Мажорная версия MongoDB для развёртывания. | `string` | `v8` |
+| `version` | MongoDB major version to deploy. The database server is Percona Server for MongoDB, licensed under SSPL-1.0, and offering it to third parties as a service may oblige you to release the source code of your service stack under SSPL section 13; see https://cozystack.io/docs/applications/mongodb/#license. | `string` | `v8` |
 
 
 ### Конфигурация шардирования
