@@ -167,7 +167,7 @@ class BuiltSiteTests(unittest.TestCase):
         if self.environment != "production":
             return
         ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
-        root = ET.parse(self.public / "en/sitemap.xml").getroot()
+        root = ET.parse(self.public / "sitemap.xml").getroot()
         for url in (loc.text for loc in root.findall("s:url/s:loc", ns)):
             path = urlsplit(url).path
             if not path.startswith(urlsplit(self.base_url).path + "blog/"):
