@@ -52,7 +52,7 @@ class BuiltSiteTests(unittest.TestCase):
     public = None
     latest = None
     environment = "production"
-    base_url = "https://cozystack.io/"
+    base_url = "https://cozystack.ru/"
 
     def head(self, path):
         return Head((self.public / path).read_text())
@@ -241,7 +241,7 @@ if __name__ == "__main__":
     parser.add_argument("public", type=Path)
     parser.add_argument("--latest", required=True)
     parser.add_argument("--environment", choices=("production", "preview"), default="production")
-    parser.add_argument("--base-url", default="https://cozystack.io/")
+    parser.add_argument("--base-url", default="https://cozystack.ru/")
     args, remaining = parser.parse_known_args()
     BuiltSiteTests.public = args.public.resolve()
     BuiltSiteTests.latest = args.latest
