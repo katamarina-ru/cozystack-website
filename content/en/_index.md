@@ -68,14 +68,14 @@ use_cases:
       Оба варианта на одной платформе, с сетевой инфраструктурой, которая
       нужна дата-плейну, от центральной площадки до небольших edge-кластеров.
 benefits:
-  - title: Опубликован релиз Katamarina Cozystack 1.7
+  - title: Опубликован релиз Katamarina Cozystack 1.8
     icon: fas fa-code
     description: >
-      17.11.2026: Новый релиз с расширенными возможностями интеграции доступен для всех пользователей. <a target="_blank" href="https://www.it-world.ru/news-company/mhjgb90ahxwooocc44k004cs8sc8g0c.html">Открыть пресс-релиз</a>
-  - title: Cozystack в рейтинге Cnews
+      24.12.2026: Новый релиз с собстенным cozyplane доступен для всех пользователей. <a target="_blank" href="https://www.it-world.ru/news-company/4uum0t1pv86c0sk4s00s4880g88s8gg.html">Открыть пресс-релиз</a>
+  - title: Cozystack в Топ-е рейтинга Cnews
     icon: standardization
     description: >
-      14.09.2026: Cozystack попал в Топ российских платформ контейнеризации по версии CNews.Market. <a target="_blank" href="https://www.cnews.ru/reviews/rossijskie_platformy_kontejnerizatsii">Ссылка на рейтинг</a>
+      22.12.2026: Cozystack попал в Топ универсальных российских платформ контейнеризации по версии CNews.Market. <a target="_blank" href="https://www.cnews.ru/reviews/upravlenie_nagruzkami_vm_i_kontejnery">Ссылка на рейтинг</a>
   - title: Получена запись в реестре
     icon: collaborate
     description: >
